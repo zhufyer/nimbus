@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nimbus — VPN شخصی روی Cloudflare</title>
+<meta name="description" content="VPN شخصی روی Cloudflare Workers با برنامه برای اندروید و ویندوز.">
+<meta property="og:title" content="Nimbus — VPN شخصی روی Cloudflare"><meta property="og:description" content="VPN شخصی روی Cloudflare Workers با برنامه برای اندروید و ویندوز."><meta property="og:image" content="../assets/icon.png">
+<link rel="icon" href="../assets/favicon.png"><link rel="stylesheet" href="../style.css">
+<link rel="alternate" hreflang="en" href="https://zhufyer.github.io/nimbus/"><link rel="alternate" hreflang="fa" href="https://zhufyer.github.io/nimbus/fa/">
+</head>
+<body>
+<div class="glow"></div>
+<div class="wrap">
+<nav><a class="logo" href="./"><img src="../assets/icon.png" alt="">NIMBUS</a>
+<div class="nav"><a href="#features">امکانات</a><a href="#download">دانلود</a><a href="#deploy">راه‌اندازی</a><a href="#faq">سؤالات</a><a href="https://github.com/zhufyer/nimbus">GitHub</a><a class="lang" href="../">English</a></div></nav>
+
+<header class="hero">
+<div><span class="badge">متن‌باز · میزبانی رایگان</span><h1>VPN شخصی خودت،<br><em>روی لبهٔ Cloudflare.</em></h1><p class="lead">یک Worker روی حساب Cloudflare خودت بساز و همهٔ دستگاه‌هایت را از آن وصل کن. نه سرور مجازی، نه سرور مشترک، نه حساب کاربری: همه‌چیز مال خودت.</p>
+<div class="cta"><a class="btn pri" href="https://github.com/zhufyer/nimbus/raw/main/dist/Nimbus-1.0.0-universal.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg><span>دانلود برای اندروید<small>APK یونیورسال</small></span></a>
+<a class="btn" href="https://github.com/zhufyer/nimbus/raw/main/dist/Nimbus-1.0.0-windows-x64.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg><span>دانلود برای ویندوز<small>x64 · ۱۳ مگابایت</small></span></a></div></div>
+<div class="phones"><img src="../assets/s_set.webp" alt=""><img src="../assets/s_home_on.webp" alt=""></div>
+</header>
+
+<section id="features"><h2>مثل یک VPN حرفه‌ای</h2><p class="sub">هر چیزی که از یک برنامهٔ تجاری انتظار داری، روی زیرساختی که در اختیار خودت است.</p><div class="grid"><div class="card"><div class="ic">⚡</div><h3>سریع از پایه</h3><p>اتصال‌های آماده، چند جریان روی هر WebSocket و شبکهٔ جهانی Cloudflare صفحه‌ها را آنی باز می‌کنند.</p></div><div class="card"><div class="ic">🛡️</div><h3>رمزنگاری قوی</h3><p>ECDH P-256 به‌همراه کلید پیش‌اشتراکی، هویت سرور تثبیت‌شده و AES-256-GCM روی هر فریم.</p></div><div class="card"><div class="ic">🧩</div><h3>ضدفیلتر</h3><p>اثر انگشت TLS مرورگرها، تکه‌تکه کردن ClientHello، SNI دلخواه و IP تمیز Cloudflare.</p></div><div class="card"><div class="ic">📡</div><h3>اسکنر IP تمیز</h3><p>سریع‌ترین IPهای Cloudflare را برای شبکهٔ تو پیدا می‌کند و با یک لمس اعمال می‌کند.</p></div><div class="card"><div class="ic">🎯</div><h3>تونل انتخابی</h3><p>در اندروید انتخاب کن کدام برنامه‌ها از تونل رد شوند؛ شبکهٔ محلی مستقیم بماند.</p></div><div class="card"><div class="ic">🔒</div><h3>بدون نشتی</h3><p>DNS رمزنگاری‌شده از داخل تونل، مسدود کردن IPv6 و کیل‌سوییچ Always-on اندروید.</p></div><div class="card"><div class="ic">🪟</div><h3>ویندوز، دو حالت</h3><p>پروکسی سیستم بدون نیاز به ادمین، یا VPN کامل کل سیستم با Wintun.</p></div><div class="card"><div class="ic">🌐</div><h3>فارسی و انگلیسی</h3><p>رابط تیرهٔ تمیز به هر دو زبان، با راست‌به‌چپ درست.</p></div><div class="card"><div class="ic">💸</div><h3>اجرای رایگان</h3><p>پلن رایگان Workers برای استفادهٔ شخصی کافی است.</p></div></div>
+<div class="shots" style="margin-top:34px"><img src="../assets/s_home_on.webp" alt="" loading="lazy"><img src="../assets/s_loc.webp" alt="" loading="lazy"><img src="../assets/s_tools.webp" alt="" loading="lazy"><img src="../assets/s_set.webp" alt="" loading="lazy"><img src="../assets/e_home_on.webp" alt="" loading="lazy"></div></section>
+
+<section id="download"><h2>دانلود</h2><p class="sub">نسخهٔ 1.0.0. هش فایل‌ها در SHA256SUMS.txt.</p><div class="dl"><div class="card"><b>اندروید</b><span style="color:var(--tx2)">اندروید ۸ به بالا · همهٔ پردازنده‌ها</span><a class="btn pri" href="https://github.com/zhufyer/nimbus/raw/main/dist/Nimbus-1.0.0-universal.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg><span>دانلود APK</span></a></div><div class="card"><b>ویندوز</b><span style="color:var(--tx2)">ویندوز ۱۰ و ۱۱ · x64 و ARM64</span><a class="btn pri" href="https://github.com/zhufyer/nimbus/raw/main/dist/Nimbus-1.0.0-windows-x64.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg><span>دانلود x64</span></a></div><div class="card"><b>لینوکس</b><span style="color:var(--tx2)">خط فرمان · پروکسی SOCKS5/HTTP</span><a class="btn pri" href="https://github.com/zhufyer/nimbus/raw/main/dist/nimbus-1.0.0-linux-amd64"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m-5-5 5 5 5-5M5 20h14"/></svg><span>دانلود amd64</span></a></div></div>
+<p style="margin-top:16px;color:var(--tx2);font-size:14.5px">نسخه‌های دیگر: <a href="https://github.com/zhufyer/nimbus/raw/main/dist/Nimbus-1.0.0-windows-arm64.exe">Windows ARM64</a> · <a href="https://github.com/zhufyer/nimbus/raw/main/dist/nimbus-1.0.0-linux-arm64">Linux arm64</a> · <a href="https://github.com/zhufyer/nimbus/raw/main/dist/SHA256SUMS.txt">SHA256SUMS</a></p></section>
+
+<section id="deploy"><h2>راه‌اندازی سرور</h2><p class="sub">حدود ده دقیقه. یک حساب رایگان Cloudflare و یک دامنه روی Cloudflare لازم داری (workers.dev هم کار می‌کند ولی در خیلی از شبکه‌ها فیلتر است).</p><div class="steps"><div class="step"><h3>دریافت کد و ورود</h3><p>به Node.js نسخهٔ ۱۸ یا بالاتر نیاز دارد.</p><pre><code>git clone https://github.com/zhufyer/nimbus.git
+cd nimbus/server
+npm install
+npx wrangler login</code></pre></div><div class="step"><h3>ساخت کلیدها</h3><p>IDENTITY_KEY، PSK، PANEL_TOKEN و RELAY_TOKEN را چاپ می‌کند. آن‌ها را امن نگه دار.</p><pre><code>npm run keygen</code></pre></div><div class="step"><h3>تنظیم دامنه</h3><p>در <code>wrangler.jsonc</code> به‌جای <code>your-domain.com</code> دامنهٔ خودت را بنویس.</p><pre><code>&quot;routes&quot;: [{ &quot;pattern&quot;: &quot;example.com/nimbus/*&quot;, &quot;zone_name&quot;: &quot;example.com&quot; }]</code></pre></div><div class="step"><h3>انتشار و وارد کردن کلیدها</h3><p>هر بار که پرسید، مقدار همان کلید از مرحلهٔ ۲ را بچسبان.</p><pre><code>npx wrangler deploy
+npx wrangler secret put IDENTITY_KEY
+npx wrangler secret put PSK
+npx wrangler secret put PANEL_TOKEN</code></pre></div><div class="step"><h3>فعال‌سازی دستگاه‌ها</h3><p>پنل خصوصی‌ات را باز کن. روی گوشی‌ای که Nimbus دارد <b>Open in app</b> را بزن؛ در غیر این صورت <b>Copy link</b> را بزن و در <b>پروفایل‌ها ← +</b> بچسبان. بعد دکمهٔ بزرگ وسط را بزن.</p><pre><code>https://example.com/nimbus/panel?key=&lt;PANEL_TOKEN&gt;</code></pre></div></div></section>
+
+<section id="faq"><h2>سؤالات</h2><details><summary>بدون ترمینال هم می‌شود راه انداخت؟</summary><p>بله. در داشبورد Cloudflare یک Worker به نام nimbus بساز، محتوای server/dist/worker.js را در Edit code بچسبان، در Settings ← Variables and Secrets سه Secret به نام IDENTITY_KEY، PSK و PANEL_TOKEN اضافه کن و در Settings ← Domains & Routes مسیر your-domain.com/nimbus/* را اضافه کن.</p></details><details><summary>چرا بعضی سایت‌هایی که پشت Cloudflare هستند باز نمی‌شوند؟</summary><p>Worker نمی‌تواند به IPهای خود Cloudflare وصل شود. رلهٔ اختیاری در relay/supabase (یک Supabase Edge Function رایگان) را راه بینداز و روی Worker مقدار RELAY_URL و Secret به نام RELAY_TOKEN را تنظیم کن. دستورها در README هست.</p></details><details><summary>روی شبکهٔ من کند وصل می‌شود یا وصل نمی‌شود.</summary><p>ابزارها ← اسکنر IP تمیز را بزن و سریع‌ترین IP را اعمال کن، بعد تنظیمات ← تکه‌تکه کردن TLS و یک اثر انگشت دیگر را امتحان کن.</p></details><details><summary>کیل‌سوییچ اندروید را چطور روشن کنم؟</summary><p>تنظیمات ← کیل‌سوییچ تنظیمات VPN اندروید را باز می‌کند. برای Nimbus گزینه‌های Always-on VPN و Block connections without VPN را روشن کن.</p></details><details><summary>حالت TUN ویندوز ادمین می‌خواهد؟</summary><p>بله، ساختن آداپتور شبکه دسترسی ادمین می‌خواهد و Nimbus موقع اتصال می‌پرسد. حالت پروکسی سیستم ادمین نمی‌خواهد.</p></details><details><summary>چیزی ثبت می‌شود؟</summary><p>Nimbus آمارگیر و حساب کاربری ندارد و Worker هیچ مقصدی را ثبت نمی‌کند. فقط لاگ‌های عادی Cloudflare روی حساب خودت هست.</p></details></section>
+
+<footer><span>Nimbus 1.0.0 · مجوز MIT · وابسته به Cloudflare نیست</span><a href="https://github.com/zhufyer/nimbus">کد منبع در GitHub</a></footer>
+</div>
+<script>
+document.querySelectorAll("pre").forEach(function(p){var b=document.createElement("button");b.className="copy";b.textContent="کپی";
+b.onclick=function(){navigator.clipboard.writeText(p.innerText.replace(/کپی$|کپی شد$/,"").trim());b.textContent="کپی شد";setTimeout(function(){b.textContent="کپی"},1500)};p.appendChild(b)});
+</script>
+</body>
+</html>

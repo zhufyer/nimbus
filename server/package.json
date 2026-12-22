@@ -1,0 +1,11 @@
+{
+  "name": "nimbus-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "keygen": "node tools/keygen.mjs",
+    "deploy": "wrangler deploy",
+    "bundle": "esbuild worker.js --bundle --format=esm --external:cloudflare:sockets --outfile=dist/worker.js"
+  },
+  "devDependencies": { "wrangler": "^4", "esbuild": "^0.25" }
+}

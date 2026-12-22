@@ -1,0 +1,8 @@
+keys/
+out/
+android/lib/
+core/winui/
+node_modules/
+server/.wrangler/
+server/.dev.vars
+*.jks

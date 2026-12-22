@@ -1,0 +1,19 @@
+// Copy to wrangler.jsonc and replace your-domain.com.
+{
+  "name": "nimbus",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  // Route the tunnel path on your own domain (the domain must be on Cloudflare).
+  "routes": [{ "pattern": "your-domain.com/nimbus/*", "zone_name": "your-domain.com" }],
+  "vars": {
+    "BASE_PATHS": "/nimbus",
+    // Optional: TCP relay for Cloudflare-hosted sites (see ../relay). Leave empty to disable.
+    "RELAY_URL": "",
+    "DIRECT_HEADSTART_MS": "1200",
+    "CONNECT_TIMEOUT_MS": "6000"
+  },
+  // Optional: a DoH worker for faster DNS. Remove this block if you don't have one.
+  // "services": [{ "binding": "DNS", "service": "your-doh-worker" }],
+  "observability": { "enabled": true, "head_sampling_rate": 0.05 }
+}

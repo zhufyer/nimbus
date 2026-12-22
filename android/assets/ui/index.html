@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Nimbus</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<main id="app">
+  <!-- HOME -->
+  <section class="view active" id="v-home">
+    <header class="top">
+      <div class="brand"><svg class="logo" viewBox="0 0 64 64"><use href="#i-cloud"/></svg><b>NIMBUS</b></div>
+      <button class="chip" id="ipChip" data-go="tools"><span class="dot"></span><span id="rttTxt">—</span></button>
+    </header>
+
+    <div class="hero">
+      <div class="ring" id="ring">
+        <svg class="arc" viewBox="0 0 220 220"><defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#21C9FF"/><stop offset=".55" stop-color="#287BFF"/><stop offset="1" stop-color="#793CFF"/></linearGradient></defs>
+          <circle cx="110" cy="110" r="100" class="track"/><circle cx="110" cy="110" r="100" class="prog"/></svg>
+        <span class="pulse"></span><span class="pulse p2"></span>
+        <button id="power" aria-label="Connect"><svg viewBox="0 0 24 24"><use href="#i-power"/></svg></button>
+      </div>
+      <div class="status"><b id="stTxt">قطع</b><span id="stSub">برای اتصال لمس کنید</span></div>
+      <div class="timer" id="timer">00:00:00</div>
+    </div>
+
+    <button class="loc" id="locCard" data-go="loc">
+      <span class="flag"><svg viewBox="0 0 64 64"><use href="#i-cloud"/></svg></span>
+      <span class="lt"><small data-t="location">مقصد</small><b id="locName">—</b><em id="locHost"></em></span>
+      <span class="bars" id="locBars"><i></i><i></i><i></i><i></i></span>
+      <svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg>
+    </button>
+
+    <div class="card stats">
+      <div class="sp">
+        <div><small><svg viewBox="0 0 24 24"><use href="#i-down"/></svg><span data-t="download">دانلود</span></small><b id="dlTxt">0</b><em id="dlU">KB/s</em></div>
+        <div><small><svg viewBox="0 0 24 24"><use href="#i-up"/></svg><span data-t="upload">آپلود</span></small><b id="ulTxt">0</b><em id="ulU">KB/s</em></div>
+      </div>
+      <canvas id="spark" height="70"></canvas>
+      <div class="kvs">
+        <div><span data-t="session">این جلسه</span><b id="sessTxt">0 B</b></div>
+        <div><span data-t="total">کل مصرف</span><b id="totTxt">0 B</b></div>
+        <div><span data-t="conns">اتصال‌ها</span><b id="connTxt">0</b></div>
+      </div>
+    </div>
+    <div class="banner hide" id="errBanner"><svg viewBox="0 0 24 24"><use href="#i-alert"/></svg><div><b id="errTitle"></b><span id="errMsg"></span></div><button class="link" data-go="tools" data-t="fix">رفع مشکل</button></div>
+  </section>
+
+  <!-- LOCATIONS / PROFILES -->
+  <section class="view" id="v-loc">
+    <header class="top"><h1 data-t="locations">پروفایل‌ها</h1><div class="acts"><button class="ib" id="pingAll" aria-label="ping"><svg viewBox="0 0 24 24"><use href="#i-bolt"/></svg></button><button class="ib pri" id="addBtn" aria-label="add"><svg viewBox="0 0 24 24"><use href="#i-plus"/></svg></button></div></header>
+    <div class="best hide" id="bestBox"><svg viewBox="0 0 24 24"><use href="#i-bolt"/></svg><span data-t="fastest">سریع‌ترین</span><b id="bestName"></b><button class="link" id="useBest" data-t="use">انتخاب</button></div>
+    <div id="profList" class="list"></div>
+    <div class="empty hide" id="profEmpty">
+      <svg viewBox="0 0 64 64"><use href="#i-cloud"/></svg>
+      <b data-t="noProfiles">هنوز پروفایلی ندارید</b>
+      <p data-t="noProfilesSub">لینک پروفایل را از پنل بگیرید و اینجا وارد کنید.</p>
+      <button class="btn pri" id="addBtn2" data-t="addProfile">افزودن پروفایل</button>
+    </div>
+  </section>
+
+  <!-- TOOLS -->
+  <section class="view" id="v-tools">
+    <header class="top"><h1 data-t="tools">ابزارها</h1></header>
+    <div class="card tool">
+      <div class="th"><span class="ti c1"><svg viewBox="0 0 24 24"><use href="#i-radar"/></svg></span><div><b data-t="scanner">اسکنر IP تمیز</b><small data-t="scannerSub">سریع‌ترین IPهای Cloudflare را برای شبکهٔ شما پیدا می‌کند</small></div></div>
+      <div class="scan-prog hide" id="scanProg"><div class="bar"><i id="scanBar"></i></div><span id="scanTxt"></span></div>
+      <div id="scanRes" class="list tight"></div>
+      <button class="btn pri wide" id="scanBtn" data-t="startScan">شروع اسکن</button>
+    </div>
+    <div class="card tool">
+      <div class="th"><span class="ti c2"><svg viewBox="0 0 24 24"><use href="#i-pulse"/></svg></span><div><b data-t="diag">عیب‌یابی</b><small data-t="diagSub">باز شدن سایت‌های مهم از داخل تونل را تست می‌کند</small></div></div>
+      <div id="diagRes" class="list tight"></div>
+      <button class="btn wide" id="diagBtn" data-t="runDiag">اجرای تست</button>
+    </div>
+    <div class="card tool">
+      <div class="th"><span class="ti c3"><svg viewBox="0 0 24 24"><use href="#i-chart"/></svg></span><div><b data-t="usage">مصرف داده</b><small id="usageTxt"></small></div></div>
+      <button class="btn wide ghost" id="resetUsage" data-t="resetUsage">صفر کردن آمار</button>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="view" id="v-set">
+    <header class="top"><h1 data-t="settings">تنظیمات</h1></header>
+
+    <h3 data-t="sConnection">اتصال</h3>
+    <div class="card group">
+      <div class="row col" data-os="windows"><div class="rl"><b data-t="mode">حالت</b><small id="modeSub"></small></div>
+        <div class="seg" data-key="mode"><button data-v="proxy" data-t="modeProxy">پروکسی سیستم</button><button data-v="tun" data-t="modeTun">VPN کامل (TUN)</button></div></div>
+      <div class="row" data-os="windows"><div class="rl"><b data-t="proxyPort">پورت پروکسی محلی</b><small data-t="proxyPortSub">SOCKS5 و HTTP روی همین پورت</small></div>
+        <span class="mono" id="portTxt">127.0.0.1:10808</span></div>
+      <div class="row col"><div class="rl"><b data-t="fingerprint">اثر انگشت TLS</b><small data-t="fingerprintSub">شبیه‌سازی مرورگر برای عبور از فیلترینگ</small></div>
+        <div class="seg" data-key="fingerprint"><button data-v="chrome">Chrome</button><button data-v="firefox">Firefox</button><button data-v="safari">Safari</button><button data-v="edge">Edge</button></div></div>
+      <label class="row"><div class="rl"><b data-t="fragment">تکه‌تکه کردن TLS</b><small data-t="fragmentSub">SNI را در چند بسته می‌فرستد؛ مقابل DPI مؤثر است</small></div><input type="checkbox" class="sw" data-key="fragment"></label>
+      <div class="row"><div class="rl"><b data-t="pool">اتصال‌های آماده</b><small data-t="poolSub">تونل‌های گرم برای باز شدن آنی صفحه‌ها</small></div>
+        <div class="step" data-key="poolSize" data-min="1" data-max="8"><button data-d="-1">−</button><b></b><button data-d="1">+</button></div></div>
+      <div class="row"><div class="rl"><b>MTU</b><small data-t="mtuSub">اگر برخی سایت‌ها نیمه باز می‌شوند کمترش کنید</small></div>
+        <div class="seg small" data-key="mtu" data-num="1"><button data-v="1280">1280</button><button data-v="1400">1400</button><button data-v="1500">1500</button></div></div>
+    </div>
+
+    <h3 data-t="sNetwork">شبکه</h3>
+    <div class="card group">
+      <label class="row"><div class="rl"><b data-t="bypassLan">دور زدن شبکهٔ محلی</b><small data-t="bypassLanSub">پرینتر، مودم و دستگاه‌های خانه مستقیم</small></div><input type="checkbox" class="sw" data-key="bypassLan"></label>
+      <label class="row"><div class="rl"><b>IPv6</b><small data-t="ipv6Sub">خاموش: IPv6 مسدود می‌شود تا نشتی نباشد</small></div><input type="checkbox" class="sw" data-key="ipv6"></label>
+      <div class="row col"><div class="rl"><b data-t="dns">DNS</b><small data-t="dnsSub">پیش‌فرض: DoH از درگاه DOT خودتان</small></div>
+        <input class="inp" data-key="doh" dir="ltr" placeholder="https://your-domain/dns-query"></div>
+    </div>
+
+    <h3 data-t="sSplit" data-os="android">تونل انتخابی</h3>
+    <div class="card group" data-os="android">
+      <div class="row col"><div class="rl"><b data-t="splitMode">حالت</b><small id="splitSub"></small></div>
+        <div class="seg" data-key="splitMode"><button data-v="off" data-t="splitOff">همه</button><button data-v="include" data-t="splitInc">فقط انتخابی</button><button data-v="exclude" data-t="splitExc">به‌جز انتخابی</button></div></div>
+      <button class="row nav" id="appsBtn"><div class="rl"><b data-t="chooseApps">انتخاب برنامه‌ها</b><small id="appsCount"></small></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button>
+    </div>
+
+    <h3 data-t="sBehaviour">رفتار</h3>
+    <div class="card group">
+      <label class="row"><div class="rl"><b data-t="autoConnect">اتصال خودکار با روشن شدن گوشی</b></div><input type="checkbox" class="sw" data-key="autoConnect"></label>
+      <label class="row" data-os="windows"><div class="rl"><b data-t="autostart">اجرا با شروع ویندوز</b></div><input type="checkbox" class="sw" data-key="autostart"></label>
+      <label class="row"><div class="rl"><b data-t="autoReconnect">اتصال دوباره خودکار</b><small data-t="autoReconnectSub">بعد از قطعی یا عوض شدن شبکه</small></div><input type="checkbox" class="sw" data-key="autoReconnect"></label>
+      <button class="row nav" id="killBtn" data-os="android"><div class="rl"><b data-t="killSwitch">کیل‌سوییچ</b><small data-t="killSub">Always-on و «مسدود کردن اتصال بدون VPN» را در تنظیمات اندروید روشن کنید</small></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button>
+      <label class="row" data-os="android"><div class="rl"><b data-t="haptics">لرزش لمسی</b></div><input type="checkbox" class="sw" data-key="haptics"></label>
+    </div>
+
+    <h3 data-t="sApp">برنامه</h3>
+    <div class="card group">
+      <div class="row"><div class="rl"><b data-t="language">زبان</b></div><div class="seg small" data-key="lang"><button data-v="fa">فارسی</button><button data-v="en">English</button></div></div>
+      <div class="row"><div class="rl"><b data-t="version">نسخه</b></div><span class="mono" id="verTxt">1.0.0</span></div>
+    </div>
+    <p class="foot">Nimbus · tun/v1 · AES-256-GCM · P-256</p>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-go="home" class="on"><svg viewBox="0 0 24 24"><use href="#i-home"/></svg><span data-t="tHome">خانه</span></button>
+  <button data-go="loc"><svg viewBox="0 0 24 24"><use href="#i-globe"/></svg><span data-t="tLoc">پروفایل‌ها</span></button>
+  <button data-go="tools"><svg viewBox="0 0 24 24"><use href="#i-tools"/></svg><span data-t="tTools">ابزارها</span></button>
+  <button data-go="set"><svg viewBox="0 0 24 24"><use href="#i-gear"/></svg><span data-t="tSet">تنظیمات</span></button>
+</nav>
+
+<!-- sheet -->
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-cloud" viewBox="0 0 64 64"><path d="M18 46a12 12 0 0 1 1.6-23.9A16 16 0 0 1 50 28a9 9 0 0 1-2 17.8z" fill="none" stroke="url(#ag)" stroke-width="5" stroke-linejoin="round"/><path d="M24 37h18M28 30h12" stroke="#21C9FF" stroke-width="4" stroke-linecap="round"/></symbol>
+  <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8M6.3 6.8a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v14m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 20V6m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M12 3 3 10.5V21h6v-6h6v6h6V10.5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18" fill="none" stroke="currentColor" stroke-width="1.9"/></symbol>
+  <symbol id="i-tools" viewBox="0 0 24 24"><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19l-3 1 1-3 7.5-7.5a4 4 0 0 0-5-5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M4 4l6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="currentColor"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M12 10v4M12 17h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="4.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 12l6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="18.5" r="1.8" fill="currentColor"/></symbol>
+  <symbol id="i-paste" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9 4V3h6v1" fill="none" stroke="currentColor" stroke-width="1.9"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
