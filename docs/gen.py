@@ -3,17 +3,24 @@
 import html, pathlib
 
 REPO = "https://github.com/zhufyer/nimbus"
-RAW = REPO + "/raw/main/dist/"
 V = "1.0.0"
+SITE = "https://dev.staffwind.ir/nimbus/"
+DL = "download/"   # served next to the site
+import re as _re
+def icon(name, cls="os"):
+    svg = (pathlib.Path(__file__).parent / "assets" / f"os_{name}.svg").read_text()
+    d = "".join(_re.findall(r'<path d="([^"]+)"', svg))
+    return f'<svg class="{cls}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{d}"/></svg>'
+
 
 T = {
  "en": dict(dir="ltr", root="", other="fa/", other_label="فارسی", title="Nimbus — your own VPN on Cloudflare",
-   desc="Self-hosted VPN on Cloudflare Workers with apps for Android and Windows.",
+   desc="Self-hosted VPN on Cloudflare Workers with apps for Android, Windows and Linux.",
    nav=["Features", "Download", "Deploy", "FAQ"],
    badge="Open source · Free to host",
    h1="Your own VPN,<br><em>on Cloudflare's edge.</em>",
    lead="Deploy one Worker on your Cloudflare account and connect every device through it. No VPS, no shared servers, no accounts: it's all yours.",
-   cta1=("Download for Android", "Universal APK"), cta2=("Download for Windows", "x64 · 13 MB"),
+   
    shots=["e_home_on", "e_set"], gallery=["e_home_on", "e_loc", "e_tools", "e_set", "s_home_on"],
    f_h="Built like a real VPN", f_sub="Everything you expect from a commercial client, running on infrastructure you control.",
    feats=[("⚡","Fast by design","A warm connection pool, many streams per WebSocket and Cloudflare's global edge make pages open instantly."),
@@ -22,10 +29,20 @@ T = {
           ("📡","Clean IP scanner","Finds the fastest Cloudflare IPs for your network and applies them in one tap."),
           ("🎯","Split tunneling","Choose which apps use the tunnel on Android; bypass your local network."),
           ("🔒","No leaks","Encrypted DNS through the tunnel, IPv6 blocking and Android always-on kill switch."),
-          ("🪟","Windows, two ways","System-proxy mode without admin, or full-system VPN through Wintun."),
+          ("🪟","Desktop, two ways","On Windows and Linux: system-proxy mode without admin, or full-system VPN through TUN."),
           ("🌐","Persian & English","A polished dark UI in both languages, right-to-left done right."),
           ("💸","Free to run","Cloudflare's free Workers plan is enough for personal use.")],
-   d_h="Download", d_sub=f"Version {V}. Checksums in SHA256SUMS.txt.",
+   d_h="Download", d_sub=f"Version {V}. Pick your platform. Checksums in SHA256SUMS.txt.",
+   plat=dict(
+     windows=("Windows", "Windows 10 and 11", "Native window, system-proxy mode without admin, or full-system VPN through Wintun. Starts with Windows if you like.",
+              [("Nimbus-%s-windows-x64.exe" % V, "Download for x64", "13.6 MB", True), ("Nimbus-%s-windows-arm64.exe" % V, "ARM64", "12.3 MB", False)], "scene_windows"),
+     android=("Android", "Android 8 and newer", "One universal APK for every phone. Split tunneling per app, always-on kill switch and a quick-settings tile.",
+              [("Nimbus-%s-android-universal.apk" % V, "Download APK", "13.6 MB", True)], "e_home_on"),
+     linux=("Linux", "Desktop app and command line", "The desktop app has the same interface, system proxy for GNOME and KDE and full VPN through TUN. The command-line build is for servers.",
+              [("Nimbus-%s-linux-x64.tar.gz" % V, "Desktop app x64", "5.3 MB", True), ("Nimbus-%s-linux-arm64.tar.gz" % V, "Desktop ARM64", "", False),
+               ("nimbus-cli-%s-linux-x64" % V, "CLI x64", "11.5 MB", False), ("nimbus-cli-%s-linux-arm64" % V, "CLI ARM64", "", False)], "scene_linux")),
+   inst=dict(windows="Run the .exe. No installer needed.", android="Open the APK and allow installing from this source.", linux="tar xzf Nimbus-*.tar.gz && cd Nimbus-* && ./install.sh"),
+   dl_for="Download for", other_plat="Other platforms",
    dls=[("Android", "Android 8 and newer · all CPUs", "Nimbus-%s-universal.apk" % V, "Download APK"),
         ("Windows", "Windows 10/11 · x64 and ARM64", "Nimbus-%s-windows-x64.exe" % V, "Download x64"),
         ("Linux", "Command line · SOCKS5/HTTP proxy", "nimbus-%s-linux-amd64" % V, "Download amd64")],
@@ -37,20 +54,21 @@ T = {
           ("Deploy and add the secrets", "Paste each value from step 2 when asked.", "npx wrangler deploy\nnpx wrangler secret put IDENTITY_KEY\nnpx wrangler secret put PSK\nnpx wrangler secret put PANEL_TOKEN"),
           ("Activate your devices", "Open your private panel. On a phone with Nimbus installed tap <b>Open in app</b>; anywhere else tap <b>Copy link</b> and paste it in <b>Profiles → +</b>. Then press the big button.", "https://example.com/nimbus/panel?key=<PANEL_TOKEN>")],
    q_h="Questions",
-   faq=[("Can I deploy without a terminal?", "Yes. In the Cloudflare dashboard create a Worker named nimbus, paste server/dist/worker.js into Edit code, add the secrets IDENTITY_KEY, PSK and PANEL_TOKEN under Settings → Variables and Secrets, and add the route your-domain.com/nimbus/* under Settings → Domains & Routes."),
+   faq=[("Can I deploy without a terminal?", "Yes. In the Cloudflare dashboard create a Worker named nimbus, paste server/worker.js into Edit code, add the secrets IDENTITY_KEY, PSK and PANEL_TOKEN under Settings → Variables and Secrets, and add the route your-domain.com/nimbus/* under Settings → Domains & Routes."),
         ("Why don't some Cloudflare-hosted sites open?", "Workers can't open TCP connections to Cloudflare's own IPs. Deploy the optional relay in relay/supabase (a free Supabase Edge Function), then set RELAY_URL and the RELAY_TOKEN secret on the Worker. The README has the exact commands."),
         ("Connecting is slow or fails on my network.", "Open Tools → Clean IP scanner and apply the fastest IP, then try Settings → TLS fragmentation and a different TLS fingerprint."),
         ("How do I turn on the kill switch on Android?", "Settings → Kill switch opens Android's VPN settings. Turn on Always-on VPN and Block connections without VPN for Nimbus."),
-        ("Does TUN mode on Windows need admin?", "Yes, creating a network adapter needs administrator rights. Nimbus asks when you connect. System-proxy mode doesn't need admin."),
+        ("Does TUN mode need admin?", "On Windows yes, Nimbus asks when you connect. On Linux, install.sh grants the network permission once with sudo. System-proxy mode needs neither."),
+        ("What is the Linux command-line build for?", "Servers and machines without a desktop: nimbus-cli connect profile.json starts a local SOCKS5/HTTP proxy."),
         ("Is anything logged?", "Nimbus has no analytics or accounts and the Worker logs no destinations. Cloudflare's normal request logs apply to your own account.")],
    foot="MIT licensed · Not affiliated with Cloudflare", src="Source on GitHub", copy="Copy", copied="Copied"),
  "fa": dict(dir="rtl", root="../", other="../", other_label="English", title="Nimbus — VPN شخصی روی Cloudflare",
-   desc="VPN شخصی روی Cloudflare Workers با برنامه برای اندروید و ویندوز.",
+   desc="VPN شخصی روی Cloudflare Workers با برنامه برای اندروید، ویندوز و لینوکس.",
    nav=["امکانات", "دانلود", "راه‌اندازی", "سؤالات"],
    badge="متن‌باز · میزبانی رایگان",
    h1="VPN شخصی خودت،<br><em>روی لبهٔ Cloudflare.</em>",
    lead="یک Worker روی حساب Cloudflare خودت بساز و همهٔ دستگاه‌هایت را از آن وصل کن. نه سرور مجازی، نه سرور مشترک، نه حساب کاربری: همه‌چیز مال خودت.",
-   cta1=("دانلود برای اندروید", "APK یونیورسال"), cta2=("دانلود برای ویندوز", "x64 · ۱۳ مگابایت"),
+   
    shots=["s_home_on", "s_set"], gallery=["s_home_on", "s_loc", "s_tools", "s_set", "e_home_on"],
    f_h="مثل یک VPN حرفه‌ای", f_sub="هر چیزی که از یک برنامهٔ تجاری انتظار داری، روی زیرساختی که در اختیار خودت است.",
    feats=[("⚡","سریع از پایه","اتصال‌های آماده، چند جریان روی هر WebSocket و شبکهٔ جهانی Cloudflare صفحه‌ها را آنی باز می‌کنند."),
@@ -59,10 +77,20 @@ T = {
           ("📡","اسکنر IP تمیز","سریع‌ترین IPهای Cloudflare را برای شبکهٔ تو پیدا می‌کند و با یک لمس اعمال می‌کند."),
           ("🎯","تونل انتخابی","در اندروید انتخاب کن کدام برنامه‌ها از تونل رد شوند؛ شبکهٔ محلی مستقیم بماند."),
           ("🔒","بدون نشتی","DNS رمزنگاری‌شده از داخل تونل، مسدود کردن IPv6 و کیل‌سوییچ Always-on اندروید."),
-          ("🪟","ویندوز، دو حالت","پروکسی سیستم بدون نیاز به ادمین، یا VPN کامل کل سیستم با Wintun."),
+          ("🪟","دسکتاپ، دو حالت","در ویندوز و لینوکس: پروکسی سیستم بدون ادمین، یا VPN کامل کل سیستم با TUN."),
           ("🌐","فارسی و انگلیسی","رابط تیرهٔ تمیز به هر دو زبان، با راست‌به‌چپ درست."),
           ("💸","اجرای رایگان","پلن رایگان Workers برای استفادهٔ شخصی کافی است.")],
-   d_h="دانلود", d_sub=f"نسخهٔ {V}. هش فایل‌ها در SHA256SUMS.txt.",
+   d_h="دانلود", d_sub=f"نسخهٔ {V}. سیستم‌عاملت را انتخاب کن. هش فایل‌ها در SHA256SUMS.txt.",
+   plat=dict(
+     windows=("ویندوز", "ویندوز ۱۰ و ۱۱", "پنجرهٔ بومی، حالت پروکسی سیستم بدون ادمین، یا VPN کامل کل سیستم با Wintun. اگر بخواهی با ویندوز اجرا می‌شود.",
+              [("Nimbus-%s-windows-x64.exe" % V, "دانلود x64", "۱۳٫۶ مگ", True), ("Nimbus-%s-windows-arm64.exe" % V, "ARM64", "", False)], "scene_windows"),
+     android=("اندروید", "اندروید ۸ به بالا", "یک APK یونیورسال برای همهٔ گوشی‌ها. تونل انتخابی برای هر برنامه، کیل‌سوییچ همیشگی و کاشی تنظیمات سریع.",
+              [("Nimbus-%s-android-universal.apk" % V, "دانلود APK", "۱۳٫۶ مگ", True)], "s_home_on"),
+     linux=("لینوکس", "برنامهٔ دسکتاپ و خط فرمان", "برنامهٔ دسکتاپ همان رابط را دارد، پروکسی سیستم برای GNOME و KDE و VPN کامل با TUN. نسخهٔ خط فرمان برای سرورهاست.",
+              [("Nimbus-%s-linux-x64.tar.gz" % V, "دسکتاپ x64", "۵٫۳ مگ", True), ("Nimbus-%s-linux-arm64.tar.gz" % V, "دسکتاپ ARM64", "", False),
+               ("nimbus-cli-%s-linux-x64" % V, "خط فرمان x64", "۱۱٫۵ مگ", False), ("nimbus-cli-%s-linux-arm64" % V, "خط فرمان ARM64", "", False)], "scene_linux")),
+   inst=dict(windows="فایل exe را اجرا کن. نصب لازم نیست.", android="APK را باز کن و نصب از این منبع را اجازه بده.", linux="tar xzf Nimbus-*.tar.gz && cd Nimbus-* && ./install.sh"),
+   dl_for="دانلود برای", other_plat="سیستم‌عامل‌های دیگر",
    dls=[("اندروید", "اندروید ۸ به بالا · همهٔ پردازنده‌ها", "Nimbus-%s-universal.apk" % V, "دانلود APK"),
         ("ویندوز", "ویندوز ۱۰ و ۱۱ · x64 و ARM64", "Nimbus-%s-windows-x64.exe" % V, "دانلود x64"),
         ("لینوکس", "خط فرمان · پروکسی SOCKS5/HTTP", "nimbus-%s-linux-amd64" % V, "دانلود amd64")],
@@ -74,11 +102,12 @@ T = {
           ("انتشار و وارد کردن کلیدها", "هر بار که پرسید، مقدار همان کلید از مرحلهٔ ۲ را بچسبان.", "npx wrangler deploy\nnpx wrangler secret put IDENTITY_KEY\nnpx wrangler secret put PSK\nnpx wrangler secret put PANEL_TOKEN"),
           ("فعال‌سازی دستگاه‌ها", "پنل خصوصی‌ات را باز کن. روی گوشی‌ای که Nimbus دارد <b>Open in app</b> را بزن؛ در غیر این صورت <b>Copy link</b> را بزن و در <b>پروفایل‌ها ← +</b> بچسبان. بعد دکمهٔ بزرگ وسط را بزن.", "https://example.com/nimbus/panel?key=<PANEL_TOKEN>")],
    q_h="سؤالات",
-   faq=[("بدون ترمینال هم می‌شود راه انداخت؟", "بله. در داشبورد Cloudflare یک Worker به نام nimbus بساز، محتوای server/dist/worker.js را در Edit code بچسبان، در Settings ← Variables and Secrets سه Secret به نام IDENTITY_KEY، PSK و PANEL_TOKEN اضافه کن و در Settings ← Domains & Routes مسیر your-domain.com/nimbus/* را اضافه کن."),
+   faq=[("بدون ترمینال هم می‌شود راه انداخت؟", "بله. در داشبورد Cloudflare یک Worker به نام nimbus بساز، محتوای server/worker.js را در Edit code بچسبان، در Settings ← Variables and Secrets سه Secret به نام IDENTITY_KEY، PSK و PANEL_TOKEN اضافه کن و در Settings ← Domains & Routes مسیر your-domain.com/nimbus/* را اضافه کن."),
         ("چرا بعضی سایت‌هایی که پشت Cloudflare هستند باز نمی‌شوند؟", "Worker نمی‌تواند به IPهای خود Cloudflare وصل شود. رلهٔ اختیاری در relay/supabase (یک Supabase Edge Function رایگان) را راه بینداز و روی Worker مقدار RELAY_URL و Secret به نام RELAY_TOKEN را تنظیم کن. دستورها در README هست."),
         ("روی شبکهٔ من کند وصل می‌شود یا وصل نمی‌شود.", "ابزارها ← اسکنر IP تمیز را بزن و سریع‌ترین IP را اعمال کن، بعد تنظیمات ← تکه‌تکه کردن TLS و یک اثر انگشت دیگر را امتحان کن."),
         ("کیل‌سوییچ اندروید را چطور روشن کنم؟", "تنظیمات ← کیل‌سوییچ تنظیمات VPN اندروید را باز می‌کند. برای Nimbus گزینه‌های Always-on VPN و Block connections without VPN را روشن کن."),
-        ("حالت TUN ویندوز ادمین می‌خواهد؟", "بله، ساختن آداپتور شبکه دسترسی ادمین می‌خواهد و Nimbus موقع اتصال می‌پرسد. حالت پروکسی سیستم ادمین نمی‌خواهد."),
+        ("حالت TUN ادمین می‌خواهد؟", "در ویندوز بله، Nimbus موقع اتصال می‌پرسد. در لینوکس install.sh یک‌بار با sudo دسترسی شبکه را می‌دهد. حالت پروکسی سیستم در هر دو ادمین نمی‌خواهد."),
+        ("نسخهٔ خط فرمان لینوکس به چه درد می‌خورد؟", "برای سرور و سیستم‌های بدون محیط گرافیکی: nimbus-cli connect profile.json یک پروکسی SOCKS5/HTTP محلی می‌سازد."),
         ("چیزی ثبت می‌شود؟", "Nimbus آمارگیر و حساب کاربری ندارد و Worker هیچ مقصدی را ثبت نمی‌کند. فقط لاگ‌های عادی Cloudflare روی حساب خودت هست.")],
    foot="مجوز MIT · وابسته به Cloudflare نیست", src="کد منبع در GitHub", copy="کپی", copied="کپی شد"),
 }
@@ -88,59 +117,98 @@ DL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 def page(lang):
     t = T[lang]; r = t["root"]
     a = lambda p: r + "assets/" + p
+    dl = lambda f: r + DL + f
     feats = "".join(f'<div class="card"><div class="ic">{i}</div><h3>{h}</h3><p>{p}</p></div>' for i, h, p in t["feats"])
     gallery = "".join(f'<img src="{a(s)}.webp" alt="" loading="lazy">' for s in t["gallery"])
-    dls = "".join(f'<div class="card"><b>{n}</b><span style="color:var(--tx2)">{s}</span><a class="btn pri" href="{RAW}{f}">{DL_ICON}<span>{l}</span></a></div>' for n, s, f, l in t["dls"])
-    alt = " · ".join(f'<a href="{RAW}{f}">{l}</a>' for f, l in [(f"Nimbus-{V}-windows-arm64.exe", "Windows ARM64"), (f"nimbus-{V}-linux-arm64", "Linux arm64"), ("SHA256SUMS.txt", "SHA256SUMS")])
+    order = ["windows", "android", "linux"]
+    tabs = "".join(f'<button role="tab" data-os="{k}" aria-selected="{str(k == "windows").lower()}">{icon(k)}<span>{t["plat"][k][0]}</span></button>' for k in order)
+    panels = ""
+    for k in order:
+        name, sub, text, files, shot = t["plat"][k]
+        btns = "".join(f'<a class="btn{" pri" if pri else ""}" href="{dl(f)}" download>{DL_ICON}<span>{l}{f"<small>{sz}</small>" if sz else ""}</span></a>' for f, l, sz, pri in files)
+        wide = "wide" if shot.startswith("scene") else "phone"
+        hid = "" if k == "windows" else " hidden"
+        panels += (f'<div class="plat" role="tabpanel" data-os="{k}"{hid}>'
+                   f'<div class="pinfo"><div class="ph">{icon(k, "osbig")}<div><h3>{name}</h3><span>{sub}</span></div></div><p>{text}</p>'
+                   f'<div class="pbtns">{btns}</div><pre><code>{html.escape(t["inst"][k])}</code></pre></div>'
+                   f'<div class="pshot {wide}"><img src="{a(shot)}.webp" alt="Nimbus on {k}" loading="lazy"></div></div>\n')
     steps = "".join(f'<div class="step"><h3>{h}</h3><p>{p}</p><pre><code>{html.escape(c)}</code></pre></div>' for h, p, c in t["steps"])
     faq = "".join(f"<details><summary>{q}</summary><p>{x}</p></details>" for q, x in t["faq"])
+    plats = "".join(f'<span title="{t["plat"][k][0]}">{icon(k)}</span>' for k in ["android", "windows", "linux"]) + f'<span title="Cloudflare">{icon("cloudflare")}</span>'
     n = t["nav"]
+    P = ",".join(f'{k}:["{t["plat"][k][0]}","{t["plat"][k][1]}","{dl(t["plat"][k][3][0][0])}"]' for k in order)
+    canon = SITE + ("" if lang == "en" else "fa/")
+    home = r if lang == "en" else "./"
+    w = t["plat"]["windows"]
     return f'''<!doctype html>
 <html lang="{lang}" dir="{t["dir"]}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{t["title"]}</title>
 <meta name="description" content="{t["desc"]}">
-<meta property="og:title" content="{t["title"]}"><meta property="og:description" content="{t["desc"]}"><meta property="og:image" content="{a("icon.png")}">
+<meta property="og:title" content="{t["title"]}"><meta property="og:description" content="{t["desc"]}"><meta property="og:image" content="{SITE}assets/icon.png">
 <link rel="icon" href="{a("favicon.png")}"><link rel="stylesheet" href="{r}style.css">
-<link rel="alternate" hreflang="en" href="https://zhufyer.github.io/nimbus/"><link rel="alternate" hreflang="fa" href="https://zhufyer.github.io/nimbus/fa/">
+<link rel="canonical" href="{canon}"><link rel="alternate" hreflang="en" href="{SITE}"><link rel="alternate" hreflang="fa" href="{SITE}fa/">
 </head>
 <body>
 <div class="glow"></div>
 <div class="wrap">
-<nav><a class="logo" href="{r if lang == "en" else "./"}"><img src="{a("icon.png")}" alt="">NIMBUS</a>
+<nav><a class="logo" href="{home}"><img src="{a("icon.png")}" alt="">NIMBUS</a>
 <div class="nav"><a href="#features">{n[0]}</a><a href="#download">{n[1]}</a><a href="#deploy">{n[2]}</a><a href="#faq">{n[3]}</a><a href="{REPO}">GitHub</a><a class="lang" href="{t["other"]}">{t["other_label"]}</a></div></nav>
 
 <header class="hero">
 <div><span class="badge">{t["badge"]}</span><h1>{t["h1"]}</h1><p class="lead">{t["lead"]}</p>
-<div class="cta"><a class="btn pri" href="{RAW}Nimbus-{V}-universal.apk">{DL_ICON}<span>{t["cta1"][0]}<small>{t["cta1"][1]}</small></span></a>
-<a class="btn" href="{RAW}Nimbus-{V}-windows-x64.exe">{DL_ICON}<span>{t["cta2"][0]}<small>{t["cta2"][1]}</small></span></a></div></div>
+<div class="cta"><a class="btn pri" id="auto" href="#download">{DL_ICON}<span>{t["dl_for"]} <b id="autoName">{w[0]}</b><small id="autoSub">{w[1]}</small></span></a>
+<a class="btn" href="#download">{t["other_plat"]}</a></div>
+<div class="plats">{plats}</div></div>
 <div class="phones"><img src="{a(t["shots"][1])}.webp" alt=""><img src="{a(t["shots"][0])}.webp" alt=""></div>
 </header>
 
 <section id="features"><h2>{t["f_h"]}</h2><p class="sub">{t["f_sub"]}</p><div class="grid">{feats}</div>
 <div class="shots" style="margin-top:34px">{gallery}</div></section>
 
-<section id="download"><h2>{t["d_h"]}</h2><p class="sub">{t["d_sub"]}</p><div class="dl">{dls}</div>
-<p style="margin-top:16px;color:var(--tx2);font-size:14.5px">{t["alt"]} {alt}</p></section>
+<section id="download"><h2>{t["d_h"]}</h2><p class="sub">{t["d_sub"]}</p>
+<div class="tabs" role="tablist">{tabs}</div>
+{panels}<p class="sums"><a href="{dl("SHA256SUMS.txt")}">SHA256SUMS.txt</a></p></section>
 
 <section id="deploy"><h2>{t["s_h"]}</h2><p class="sub">{t["s_sub"]}</p><div class="steps">{steps}</div></section>
 
 <section id="faq"><h2>{t["q_h"]}</h2>{faq}</section>
 
-<footer><span>Nimbus {V} · {t["foot"]}</span><a href="{REPO}">{t["src"]}</a></footer>
+<footer><span>Nimbus {V} &middot; {t["foot"]}</span><a href="{REPO}">{t["src"]}</a></footer>
 </div>
 <script>
+var P={{{P}}};
+function show(k){{document.querySelectorAll(".tabs button").forEach(function(b){{b.setAttribute("aria-selected",b.dataset.os==k)}});document.querySelectorAll(".plat").forEach(function(p){{p.hidden=p.dataset.os!=k}})}}
+document.querySelectorAll(".tabs button").forEach(function(b){{b.onclick=function(){{show(b.dataset.os)}}}});
+var ua=navigator.userAgent,os=/Android/i.test(ua)?"android":/Linux|X11|CrOS/i.test(ua)?"linux":"windows";
+show(os);var A=document.getElementById("auto");document.getElementById("autoName").textContent=P[os][0];document.getElementById("autoSub").textContent=P[os][1];
+if(!/iPhone|iPad|Mac/i.test(ua)){{A.href=P[os][2];A.setAttribute("download","")}}
 document.querySelectorAll("pre").forEach(function(p){{var b=document.createElement("button");b.className="copy";b.textContent="{t["copy"]}";
-b.onclick=function(){{navigator.clipboard.writeText(p.innerText.replace(/{t["copy"]}$|{t["copied"]}$/,"").trim());b.textContent="{t["copied"]}";setTimeout(function(){{b.textContent="{t["copy"]}"}},1500)}};p.appendChild(b)}});
+b.onclick=function(){{navigator.clipboard.writeText(p.querySelector("code").innerText.trim());b.textContent="{t["copied"]}";setTimeout(function(){{b.textContent="{t["copy"]}"}},1500)}};p.appendChild(b)}});
 </script>
 </body>
 </html>
 '''
 
+REDIRECT = """<!doctype html><html><head><meta charset="utf-8"><title>Nimbus</title>
+<meta http-equiv="refresh" content="0; url={u}"><link rel="canonical" href="{u}"></head>
+<body style="background:#060914;color:#cfd8ff;font-family:system-ui;display:grid;place-items:center;height:100vh;margin:0">
+<a style="color:#6ea8ff" href="{u}">{u}</a><script>location.replace("{u}")</script></body></html>
+"""
+
+import sys, shutil
 root = pathlib.Path(__file__).parent
-(root / "index.html").write_text(page("en"), encoding="utf-8")
+out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else root / "_site"
+out.mkdir(parents=True, exist_ok=True)
+(out / "index.html").write_text(page("en"), encoding="utf-8")
+(out / "fa").mkdir(exist_ok=True)
+(out / "fa" / "index.html").write_text(page("fa"), encoding="utf-8")
+shutil.copy(root / "style.css", out / "style.css")
+shutil.copytree(root / "assets", out / "assets", dirs_exist_ok=True)
+# GitHub Pages: send visitors to the main site
+(root / "index.html").write_text(REDIRECT.format(u=SITE), encoding="utf-8")
 (root / "fa").mkdir(exist_ok=True)
-(root / "fa" / "index.html").write_text(page("fa"), encoding="utf-8")
+(root / "fa" / "index.html").write_text(REDIRECT.format(u=SITE + "fa/"), encoding="utf-8")
 (root / ".nojekyll").write_text("")
-print("ok")
+print("ok", out)

@@ -6,6 +6,7 @@ require (
 	github.com/gorilla/websocket v1.5.3
 	github.com/jchv/go-webview2 v0.0.0-20260205173254-56598839c808
 	github.com/refraction-networking/utls v1.8.2
+	github.com/vishvananda/netlink v1.3.1
 	github.com/xjasonlyu/tun2socks/v2 v2.7.0
 	golang.org/x/crypto v0.62.0
 	golang.org/x/crypto/x509roots/fallback v0.0.0-20261221220334-4677eb4e1796
@@ -18,6 +19,7 @@ require (
 	github.com/google/btree v1.1.3 // indirect
 	github.com/jchv/go-winloader v0.0.0-20250406163304-c1995be93bd1 // indirect
 	github.com/klauspost/compress v1.17.4 // indirect
+	github.com/vishvananda/netns v0.0.5 // indirect
 	golang.org/x/exp v0.0.0-20260611194520-c48552f49976 // indirect
 	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/time v0.15.0 // indirect

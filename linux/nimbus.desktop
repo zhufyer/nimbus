@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Nimbus
+GenericName=VPN
+Comment=Your own VPN on Cloudflare
+Exec=@BIN@
+Icon=nimbus
+Terminal=false
+Categories=Network;Security;
+Keywords=vpn;proxy;tunnel;
+StartupWMClass=Nimbus

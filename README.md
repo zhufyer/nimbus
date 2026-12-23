@@ -1,7 +1,7 @@
 <p align="center"><img src="docs/assets/icon.png" width="96" alt="Nimbus"></p>
 <h1 align="center">Nimbus</h1>
 <p align="center"><b>Your own VPN on Cloudflare Workers.</b> Free to host, fast on Cloudflare's edge, with apps for Android and Windows.</p>
-<p align="center"><a href="https://zhufyer.github.io/nimbus/">Website</a> · <a href="README.fa.md">فارسی</a> · <a href="#download">Download</a> · <a href="#deploy-your-server-on-cloudflare">Deploy</a></p>
+<p align="center"><a href="https://dev.staffwind.ir/nimbus/">Website</a> · <a href="README.fa.md">فارسی</a> · <a href="#download">Download</a> · <a href="#deploy-your-server-on-cloudflare">Deploy</a></p>
 
 ---
 
@@ -16,7 +16,8 @@ Nimbus is a self-hosted tunnel. You deploy a small Worker on your own Cloudflare
 **Apps**
 - Android 8+: full-device VPN (VpnService), Quick Settings tile, connect on boot, always-on/kill-switch support, live speed in the notification
 - Windows 10/11: System-proxy mode (no admin) or full VPN through a Wintun adapter (TUN mode), start with Windows
-- Linux CLI: local SOCKS5/HTTP proxy or TUN
+- Linux desktop app: same interface, GNOME/KDE system proxy or full VPN through TUN, app menu entry and autostart
+- Linux CLI: for servers, local SOCKS5/HTTP proxy
 - Split tunneling per app (Android), bypass LAN, IPv6 leak blocking, custom MTU
 - Anti-censorship: browser TLS fingerprints (Chrome, Firefox, Safari, Edge), TLS ClientHello fragmentation, custom SNI, clean Cloudflare IP per profile
 - Built-in clean IP scanner, latency test for every profile, diagnostics for popular sites
@@ -38,10 +39,11 @@ Nimbus is a self-hosted tunnel. You deploy a small Worker on your own Cloudflare
 
 | Platform | File |
 |---|---|
-| Android (all CPUs) | [Nimbus-1.0.0-universal.apk](https://github.com/zhufyer/nimbus/raw/main/dist/Nimbus-1.0.0-universal.apk) |
-| Windows x64 | [Nimbus-1.0.0-windows-x64.exe](https://github.com/zhufyer/nimbus/raw/main/dist/Nimbus-1.0.0-windows-x64.exe) |
-| Windows ARM64 | [Nimbus-1.0.0-windows-arm64.exe](https://github.com/zhufyer/nimbus/raw/main/dist/Nimbus-1.0.0-windows-arm64.exe) |
-| Linux CLI | [amd64](https://github.com/zhufyer/nimbus/raw/main/dist/nimbus-1.0.0-linux-amd64) · [arm64](https://github.com/zhufyer/nimbus/raw/main/dist/nimbus-1.0.0-linux-arm64) |
+| Android (all CPUs) | [Nimbus-1.0.0-android-universal.apk](https://dev.staffwind.ir/nimbus/download/Nimbus-1.0.0-android-universal.apk) |
+| Windows x64 | [Nimbus-1.0.0-windows-x64.exe](https://dev.staffwind.ir/nimbus/download/Nimbus-1.0.0-windows-x64.exe) |
+| Windows ARM64 | [Nimbus-1.0.0-windows-arm64.exe](https://dev.staffwind.ir/nimbus/download/Nimbus-1.0.0-windows-arm64.exe) |
+| Linux desktop | [x64](https://dev.staffwind.ir/nimbus/download/Nimbus-1.0.0-linux-x64.tar.gz) · [ARM64](https://dev.staffwind.ir/nimbus/download/Nimbus-1.0.0-linux-arm64.tar.gz) |
+| Linux CLI | [x64](https://dev.staffwind.ir/nimbus/download/nimbus-cli-1.0.0-linux-x64) · [ARM64](https://dev.staffwind.ir/nimbus/download/nimbus-cli-1.0.0-linux-arm64) |
 
 Checksums: [SHA256SUMS.txt](dist/SHA256SUMS.txt). Windows needs the Microsoft Edge WebView2 Runtime (built into Windows 11 and current Windows 10).
 
@@ -95,7 +97,7 @@ Press the big button. Done.
 ### Deploy from the dashboard (no terminal)
 
 1. Cloudflare dashboard → **Workers & Pages → Create → Worker**, name it `nimbus`, Deploy.
-2. **Edit code**, replace everything with [`server/dist/worker.js`](server/dist/worker.js), Deploy.
+2. **Edit code**, replace everything with [`server/worker.js`](server/worker.js), Deploy.
 3. **Settings → Variables and Secrets**: add the secrets `IDENTITY_KEY`, `PSK`, `PANEL_TOKEN` (generate them with `node server/tools/keygen.mjs`, or any machine with Node 18+).
 4. **Settings → Domains & Routes → Add route**: `your-domain.com/nimbus/*`.
 5. Open the panel as in step 5.
@@ -136,12 +138,21 @@ Changing `IDENTITY_KEY` or `PSK` invalidates existing profiles; download them ag
 
 **Windows:** run `Nimbus-…-windows-x64.exe`. *System proxy* mode needs no admin and covers browsers and most apps. *Full VPN (TUN)* captures all traffic; Nimbus asks for administrator rights when you connect. The local proxy (SOCKS5 + HTTP) listens on `127.0.0.1:10808`.
 
-**Linux:**
+**Linux desktop:**
 
 ```bash
-chmod +x nimbus-1.0.0-linux-amd64
-./nimbus-1.0.0-linux-amd64 proxy profile.json 127.0.0.1:10808     # SOCKS5/HTTP proxy
-./nimbus-1.0.0-linux-amd64 selftest profile.json                    # check the tunnel
+tar xzf Nimbus-1.0.0-linux-x64.tar.gz && cd Nimbus-1.0.0-linux-x64
+./install.sh        # adds Nimbus to your app menu; asks sudo once to enable TUN mode
+```
+
+The window uses Chromium, Chrome, Edge or Brave when one is installed, otherwise your default browser. `nimbus --no-window` runs it headless and prints the local UI address.
+
+**Linux CLI (servers):**
+
+```bash
+chmod +x nimbus-cli-1.0.0-linux-x64
+./nimbus-cli-1.0.0-linux-x64 proxy profile.json 127.0.0.1:10808     # SOCKS5/HTTP proxy
+./nimbus-cli-1.0.0-linux-x64 selftest profile.json                    # check the tunnel
 ```
 
 `profile.json` is `{"profile": <the JSON from your panel>, "settings": {}}`.
@@ -151,6 +162,9 @@ chmod +x nimbus-1.0.0-linux-amd64
 ```bash
 # Android (Go 1.27+, JDK 17+, aapt, zipalign, Android platform 34/35 jars, build-tools 35)
 SDK=/path/to/android-sdk ./build.sh
+
+# Linux desktop app / CLI
+cd core && go build -tags gui -o nimbus . && go build -o nimbus-cli .
 
 # Windows
 cd core && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags "-s -w -H windowsgui" -o Nimbus.exe .

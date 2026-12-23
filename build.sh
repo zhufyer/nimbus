@@ -8,7 +8,7 @@ AJAR_RES=$SDK/x_platform-34-ext7_r03.zip/android-34/android.jar  # aapt v1 canno
 BT=$SDK/android-15
 OUT=$ROOT/out
 APP=$ROOT/android
-export PATH=/usr/local/go/bin:$PATH GOPATH=${GOPATH:-/workspace/work/gopath} GOMODCACHE=${GOMODCACHE:-/workspace/work/gopath/mod} GOFLAGS=-mod=mod
+export PATH=${GOROOT_BIN:-/workspace/work/go/bin}:/usr/local/go/bin:$PATH GOTOOLCHAIN=local GOPATH=${GOPATH:-/workspace/work/gopath} GOMODCACHE=${GOMODCACHE:-/workspace/work/gopath/mod} GOFLAGS=-mod=mod
 
 if [[ "${SKIP_CORE:-0}" != 1 ]]; then
   echo "▸ core"

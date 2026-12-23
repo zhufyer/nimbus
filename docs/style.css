@@ -55,3 +55,22 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}td,th{padding:10px 12
 footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--tx3);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
 @media (max-width:880px){.hero{grid-template-columns:1fr}.phones{height:440px;max-width:420px;margin:0 auto;width:100%}.phones img{width:200px}.grid,.dl{grid-template-columns:1fr}.nav a:not(.lang){display:none}}
 @media (max-width:600px){.step{padding:64px 18px 18px!important}.step::before{top:18px}}
+/* platforms */
+svg.os{width:20px;height:20px;flex:none}
+.plats{display:flex;gap:16px;margin-top:22px;color:var(--tx2)}.plats svg{width:22px;height:22px;opacity:.75}.plats span{display:inline-flex}
+.tabs{display:inline-flex;gap:6px;padding:6px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03);margin-bottom:22px;flex-wrap:wrap}
+.tabs button{display:flex;align-items:center;gap:9px;padding:11px 20px;border-radius:11px;border:0;background:transparent;color:var(--tx2);font:inherit;font-weight:600;font-size:15px;cursor:pointer;transition:.2s}
+.tabs button:hover{color:var(--tx)}
+.tabs button[aria-selected=true]{background:linear-gradient(135deg,rgba(76,141,255,.22),rgba(139,92,246,.22));color:var(--tx);box-shadow:inset 0 0 0 1px rgba(120,160,255,.35)}
+.plat{display:grid;grid-template-columns:1fr 1.25fr;gap:34px;align-items:center;border:1px solid var(--line);border-radius:24px;padding:30px;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.01))}
+.plat[hidden]{display:none}
+.ph{display:flex;gap:14px;align-items:center;margin-bottom:14px}.ph h3{margin:0;font-size:24px}.ph span{color:var(--tx2);font-size:14.5px}
+svg.osbig{width:46px;height:46px;padding:11px;border-radius:14px;background:rgba(110,168,255,.1);color:#cfe0ff;box-sizing:content-box}
+.pinfo p{color:var(--tx2);line-height:1.7;margin:0 0 18px}
+.pbtns{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.pshot img{width:100%;border-radius:16px;border:1px solid var(--line);display:block;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.pshot.phone{text-align:center}.pshot.phone img{width:260px;border-radius:30px;display:inline-block}
+.sums{margin-top:14px;font-size:14px;color:var(--tx2)}
+@media (max-width:880px){.plat{grid-template-columns:1fr;padding:20px}.tabs{display:flex}.tabs button{flex:1;justify-content:center;padding:11px 10px}}
+.plat>*{min-width:0}.pinfo pre{overflow-x:auto;direction:ltr;text-align:left;padding-inline-end:70px}
+html,body{overflow-x:hidden}

@@ -90,9 +90,9 @@
 
     <h3 data-t="sConnection">اتصال</h3>
     <div class="card group">
-      <div class="row col" data-os="windows"><div class="rl"><b data-t="mode">حالت</b><small id="modeSub"></small></div>
+      <div class="row col" data-os="desktop"><div class="rl"><b data-t="mode">حالت</b><small id="modeSub"></small></div>
         <div class="seg" data-key="mode"><button data-v="proxy" data-t="modeProxy">پروکسی سیستم</button><button data-v="tun" data-t="modeTun">VPN کامل (TUN)</button></div></div>
-      <div class="row" data-os="windows"><div class="rl"><b data-t="proxyPort">پورت پروکسی محلی</b><small data-t="proxyPortSub">SOCKS5 و HTTP روی همین پورت</small></div>
+      <div class="row" data-os="desktop"><div class="rl"><b data-t="proxyPort">پورت پروکسی محلی</b><small data-t="proxyPortSub">SOCKS5 و HTTP روی همین پورت</small></div>
         <span class="mono" id="portTxt">127.0.0.1:10808</span></div>
       <div class="row col"><div class="rl"><b data-t="fingerprint">اثر انگشت TLS</b><small data-t="fingerprintSub">شبیه‌سازی مرورگر برای عبور از فیلترینگ</small></div>
         <div class="seg" data-key="fingerprint"><button data-v="chrome">Chrome</button><button data-v="firefox">Firefox</button><button data-v="safari">Safari</button><button data-v="edge">Edge</button></div></div>
@@ -121,7 +121,7 @@
     <h3 data-t="sBehaviour">رفتار</h3>
     <div class="card group">
       <label class="row"><div class="rl"><b data-t="autoConnect">اتصال خودکار با روشن شدن گوشی</b></div><input type="checkbox" class="sw" data-key="autoConnect"></label>
-      <label class="row" data-os="windows"><div class="rl"><b data-t="autostart">اجرا با شروع ویندوز</b></div><input type="checkbox" class="sw" data-key="autostart"></label>
+      <label class="row" data-os="desktop"><div class="rl"><b data-t="autostart" id="autostartLbl">اجرا با شروع ویندوز</b></div><input type="checkbox" class="sw" data-key="autostart"></label>
       <label class="row"><div class="rl"><b data-t="autoReconnect">اتصال دوباره خودکار</b><small data-t="autoReconnectSub">بعد از قطعی یا عوض شدن شبکه</small></div><input type="checkbox" class="sw" data-key="autoReconnect"></label>
       <button class="row nav" id="killBtn" data-os="android"><div class="rl"><b data-t="killSwitch">کیل‌سوییچ</b><small data-t="killSub">Always-on و «مسدود کردن اتصال بدون VPN» را در تنظیمات اندروید روشن کنید</small></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button>
       <label class="row" data-os="android"><div class="rl"><b data-t="haptics">لرزش لمسی</b></div><input type="checkbox" class="sw" data-key="haptics"></label>

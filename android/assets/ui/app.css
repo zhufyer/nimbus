@@ -200,7 +200,7 @@ html[dir=rtl] .app .n small{text-align:right}
 @keyframes sp{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-html[data-os=windows] [data-os=android],html[data-os=android] [data-os=windows]{display:none!important}
-html[data-os=windows] body{user-select:text}
-html[data-os=windows] .view{padding-top:18px}
+html:not([data-os=android]) [data-os=android],html[data-os=android] [data-os=desktop]{display:none!important}
+html:not([data-os=android]) body{user-select:text}
+html:not([data-os=android]) .view{padding-top:18px}
 @media (min-width:600px){.view{max-width:560px;margin:0 auto;left:0;right:0}.tabs{max-width:536px;margin:0 auto}}

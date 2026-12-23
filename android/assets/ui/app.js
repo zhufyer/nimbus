@@ -302,7 +302,8 @@ function renderSettings() {
   $("#appsCount").textContent = n + " " + t("appsSel");
   $("#appsBtn").style.opacity = S.settings.splitMode === "off" ? .45 : 1;
   $("#verTxt").textContent = N.version();
-  if (OS === "windows") {
+  if (OS !== "android") {
+    if (OS === "linux") $("#autostartLbl").textContent = t("autostartLinux");
     $("#modeSub").textContent = t(S.settings.mode === "tun" ? "modeTunSub" : "modeProxySub");
     $("#portTxt").textContent = "127.0.0.1:" + (S.settings.proxyPort || 10808);
   }

@@ -3,7 +3,7 @@
 <p align="center"><img src="docs/assets/icon.png" width="96" alt="Nimbus"></p>
 <h1 align="center">Nimbus</h1>
 <p align="center"><b>VPN شخصی خودت روی Cloudflare Workers.</b> میزبانی رایگان، سرعت لبهٔ Cloudflare، با برنامه برای اندروید و ویندوز.</p>
-<p align="center"><a href="https://zhufyer.github.io/nimbus/fa/">وب‌سایت</a> · <a href="README.md">English</a> · <a href="#دانلود">دانلود</a> · <a href="#راه‌اندازی-سرور-روی-cloudflare">راه‌اندازی</a></p>
+<p align="center"><a href="https://dev.staffwind.ir/nimbus/fa/">وب‌سایت</a> · <a href="README.md">English</a> · <a href="#دانلود">دانلود</a> · <a href="#راه‌اندازی-سرور-روی-cloudflare">راه‌اندازی</a></p>
 
 ---
 
@@ -18,7 +18,8 @@ Nimbus یک تونل شخصی است. یک Worker کوچک روی حساب Cloud
 **برنامه‌ها**
 - اندروید ۸ به بالا: VPN کامل کل گوشی، کاشی تنظیمات سریع، اتصال خودکار با روشن شدن، پشتیبانی Always-on و کیل‌سوییچ، سرعت زنده در اعلان
 - ویندوز ۱۰ و ۱۱: حالت پروکسی سیستم (بدون ادمین) یا VPN کامل با آداپتور Wintun (حالت TUN)، اجرا با شروع ویندوز
-- لینوکس: پروکسی محلی SOCKS5/HTTP
+- لینوکس دسکتاپ: همان رابط کاربری، پروکسی سیستم GNOME/KDE یا VPN کامل با TUN، آیکن در منوی برنامه‌ها و اجرای خودکار
+- لینوکس خط فرمان: برای سرورها، پروکسی محلی SOCKS5/HTTP
 - تونل انتخابی برای هر برنامه (اندروید)، دور زدن شبکهٔ محلی، جلوگیری از نشتی IPv6، MTU دلخواه
 - ضدفیلتر: اثر انگشت TLS مرورگرها (Chrome، Firefox، Safari، Edge)، تکه‌تکه کردن TLS، SNI دلخواه، IP تمیز Cloudflare برای هر پروفایل
 - اسکنر IP تمیز داخلی، تست تأخیر همهٔ پروفایل‌ها، عیب‌یابی سایت‌های پرکاربرد
@@ -40,10 +41,11 @@ Nimbus یک تونل شخصی است. یک Worker کوچک روی حساب Cloud
 
 | سیستم | فایل |
 |---|---|
-| اندروید (همهٔ پردازنده‌ها) | [Nimbus-1.0.0-universal.apk](https://github.com/zhufyer/nimbus/raw/main/dist/Nimbus-1.0.0-universal.apk) |
-| ویندوز x64 | [Nimbus-1.0.0-windows-x64.exe](https://github.com/zhufyer/nimbus/raw/main/dist/Nimbus-1.0.0-windows-x64.exe) |
-| ویندوز ARM64 | [Nimbus-1.0.0-windows-arm64.exe](https://github.com/zhufyer/nimbus/raw/main/dist/Nimbus-1.0.0-windows-arm64.exe) |
-| لینوکس | [amd64](https://github.com/zhufyer/nimbus/raw/main/dist/nimbus-1.0.0-linux-amd64) · [arm64](https://github.com/zhufyer/nimbus/raw/main/dist/nimbus-1.0.0-linux-arm64) |
+| اندروید (همهٔ پردازنده‌ها) | [Nimbus-1.0.0-android-universal.apk](https://dev.staffwind.ir/nimbus/download/Nimbus-1.0.0-android-universal.apk) |
+| ویندوز x64 | [Nimbus-1.0.0-windows-x64.exe](https://dev.staffwind.ir/nimbus/download/Nimbus-1.0.0-windows-x64.exe) |
+| ویندوز ARM64 | [Nimbus-1.0.0-windows-arm64.exe](https://dev.staffwind.ir/nimbus/download/Nimbus-1.0.0-windows-arm64.exe) |
+| لینوکس دسکتاپ | [x64](https://dev.staffwind.ir/nimbus/download/Nimbus-1.0.0-linux-x64.tar.gz) · [ARM64](https://dev.staffwind.ir/nimbus/download/Nimbus-1.0.0-linux-arm64.tar.gz) |
+| لینوکس خط فرمان | [x64](https://dev.staffwind.ir/nimbus/download/nimbus-cli-1.0.0-linux-x64) · [ARM64](https://dev.staffwind.ir/nimbus/download/nimbus-cli-1.0.0-linux-arm64) |
 
 هش فایل‌ها: [SHA256SUMS.txt](dist/SHA256SUMS.txt). ویندوز به WebView2 مایکروسافت نیاز دارد که روی ویندوز ۱۱ و ویندوز ۱۰ به‌روز از قبل نصب است.
 
@@ -113,7 +115,7 @@ npx wrangler secret put PANEL_TOKEN
 ### راه‌اندازی از داشبورد (بدون ترمینال)
 
 ۱. داشبورد Cloudflare ← **Workers & Pages ← Create ← Worker**، اسمش را `nimbus` بگذار و Deploy کن.
-۲. **Edit code** را بزن، همه‌چیز را با محتوای [`server/dist/worker.js`](server/dist/worker.js) جایگزین کن و Deploy کن.
+۲. **Edit code** را بزن، همه‌چیز را با محتوای [`server/worker.js`](server/worker.js) جایگزین کن و Deploy کن.
 ۳. **Settings ← Variables and Secrets**: سه Secret به نام‌های `IDENTITY_KEY`، `PSK` و `PANEL_TOKEN` اضافه کن (با `node server/tools/keygen.mjs` روی هر سیستمی با Node 18 به بالا بساز).
 ۴. **Settings ← Domains & Routes ← Add route**: `your-domain.com/nimbus/*`.
 ۵. پنل را مثل مرحلهٔ ۵ باز کن.
@@ -158,14 +160,16 @@ npx supabase functions deploy tcp-relay --no-verify-jwt
 
 **ویندوز:** فایل `Nimbus-…-windows-x64.exe` را اجرا کن. حالت *پروکسی سیستم* ادمین نمی‌خواهد و مرورگرها و بیشتر برنامه‌ها را پوشش می‌دهد. حالت *VPN کامل (TUN)* همهٔ ترافیک را می‌گیرد و موقع اتصال دسترسی ادمین می‌خواهد. پروکسی محلی (SOCKS5 و HTTP) روی `127.0.0.1:10808` است.
 
-**لینوکس:**
+**لینوکس دسکتاپ:** فایل tar.gz را باز کن و `./install.sh` را اجرا کن؛ Nimbus به منوی برنامه‌ها اضافه می‌شود و برای حالت TUN یک‌بار sudo می‌پرسد.
+
+**لینوکس خط فرمان (سرور):**
 
 </div>
 
 ```bash
-chmod +x nimbus-1.0.0-linux-amd64
-./nimbus-1.0.0-linux-amd64 proxy profile.json 127.0.0.1:10808
-./nimbus-1.0.0-linux-amd64 selftest profile.json
+chmod +x nimbus-cli-1.0.0-linux-x64
+./nimbus-cli-1.0.0-linux-x64 proxy profile.json 127.0.0.1:10808
+./nimbus-cli-1.0.0-linux-x64 selftest profile.json
 ```
 
 <div dir="rtl">
