@@ -116,9 +116,9 @@ func boolean(m map[string]any, k string) bool { v, _ := m[k].(bool); return v }
 
 func buildConfig(p map[string]any, set map[string]any) (*Config, error) {
 	cfg := &Config{
-		Profile: Profile{Name: str(p, "name"), URL: str(p, "url"), Pub: str(p, "pub"), PSK: str(p, "psk"), CleanIP: str(p, "cleanIp"), SNI: str(p, "sni")},
+		Profile: Profile{Name: str(p, "name"), URL: str(p, "url"), Pub: str(p, "pub"), PSK: str(p, "psk"), CleanIP: str(p, "cleanIp"), SNI: str(p, "sni"), Loc: str(p, "loc"), Trace: boolean(p, "trace")},
 		Settings: Settings{Fingerprint: str(set, "fingerprint"), Fragment: boolean(set, "fragment"), PoolSize: num(set, "poolSize", 3),
-			MTU: num(set, "mtu", 1500), DoH: str(set, "doh"), IPv6: boolean(set, "ipv6"), ScanCount: num(set, "scanCount", 120)},
+			MTU: num(set, "mtu", 1500), DoH: str(set, "doh"), IPv6: boolean(set, "ipv6"), ScanCount: num(set, "scanCount", 120), Location: str(set, "location")},
 	}
 	b, _ := json.Marshal(cfg)
 	f := filepath.Join(dataDir, "cfg.tmp")

@@ -1,5 +1,11 @@
 window.I18N = {
   fa: {
+    tSrv: "لوکیشن‌ها", servers: "لوکیشن‌ها", searchLoc: "جستجوی کشور یا شهر", bestLoc: "بهترین لوکیشن", bestLocSub: "نزدیک‌ترین و سریع‌ترین سرور Cloudflare",
+    locNote: "لوکیشن‌ها به رلهٔ سرور نیاز دارند. اگر سرورت رله ندارد فقط «بهترین لوکیشن» کار می‌کند.",
+    gEU: "اروپا", gNA: "آمریکای شمالی", gAS: "آسیا و اقیانوسیه", gSA: "آمریکای جنوبی",
+    sTools: "ابزارها", toolsRow: "اسکنر IP، عیب‌یابی و مصرف", toolsRowSub: "ابزارهای پیشرفته برای شبکه‌های سخت",
+    failTitle: "اتصال به {0} برقرار نشد", failSub: "شاید این لوکیشن الان در دسترس نباشد. دوباره امتحان کنیم یا به بهترین لوکیشن وصل شویم؟",
+    retry: "تلاش دوباره", useBest: "اتصال به بهترین لوکیشن", exitIp: "IP شما", locChanged: "لوکیشن عوض شد؛ دوباره وصل می‌شویم…",
     tHome: "خانه", tLoc: "پروفایل‌ها", tTools: "ابزارها", tSet: "تنظیمات",
     location: "مقصد", download: "دانلود", upload: "آپلود", session: "این جلسه", total: "کل مصرف", conns: "اتصال‌ها", fix: "رفع مشکل",
     st_disconnected: "قطع", st_connecting: "در حال اتصال", st_reconnecting: "اتصال دوباره", st_connected: "متصل", st_error: "خطا",
@@ -34,6 +40,12 @@ window.I18N = {
     errTitle: "اتصال برقرار نشد", timeout: "پاسخی نیامد", failed: "ناموفق",
   },
   en: {
+    tSrv: "Locations", servers: "Locations", searchLoc: "Search country or city", bestLoc: "Best Location", bestLocSub: "Nearest and fastest Cloudflare server",
+    locNote: "Locations need the server relay. Without it, only Best Location works.",
+    gEU: "Europe", gNA: "North America", gAS: "Asia Pacific", gSA: "South America",
+    sTools: "Tools", toolsRow: "IP scanner, diagnostics and usage", toolsRowSub: "Advanced tools for tough networks",
+    failTitle: "Couldn't connect to {0}", failSub: "This location may be unavailable right now. Try again, or connect to the best location?",
+    retry: "Try again", useBest: "Connect to Best Location", exitIp: "Your IP", locChanged: "Location changed, reconnecting…",
     tHome: "Home", tLoc: "Profiles", tTools: "Tools", tSet: "Settings",
     location: "Location", download: "Download", upload: "Upload", session: "Session", total: "All time", conns: "Connections", fix: "Fix it",
     st_disconnected: "DISCONNECTED", st_connecting: "CONNECTING", st_reconnecting: "RECONNECTING", st_connected: "CONNECTED", st_error: "ERROR",

@@ -18,6 +18,7 @@ Nimbus is a self-hosted tunnel. You deploy a small Worker on your own Cloudflare
 - Windows 10/11: System-proxy mode (no admin) or full VPN through a Wintun adapter (TUN mode), start with Windows
 - Linux desktop app: same interface, GNOME/KDE system proxy or full VPN through TUN, app menu entry and autostart
 - Linux CLI: for servers, local SOCKS5/HTTP proxy
+- 15 exit locations with real country IPs (Frankfurt, Tokyo, Virginia, ...) plus Best Location; if a location fails, the app offers to retry or switch to the best one
 - Split tunneling per app (Android), bypass LAN, IPv6 leak blocking, custom MTU
 - Anti-censorship: browser TLS fingerprints (Chrome, Firefox, Safari, Edge), TLS ClientHello fragmentation, custom SNI, clean Cloudflare IP per profile
 - Built-in clean IP scanner, latency test for every profile, diagnostics for popular sites

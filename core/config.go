@@ -32,6 +32,8 @@ type Profile struct {
 	CleanIP    string `json:"cleanIp,omitempty"`
 	SNI        string `json:"sni,omitempty"`
 	HostHeader string `json:"hostHeader,omitempty"`
+	Loc        string `json:"loc,omitempty"` // exit location (relay region); empty = best (nearest edge)
+	Trace      bool   `json:"trace,omitempty"` // probe: also report the exit IP and country
 	pub, psk   []byte
 }
 
@@ -43,6 +45,7 @@ type Settings struct {
 	DoH         string `json:"doh"` // DNS for tunneled apps; empty = https://<profile host>/dns-query
 	IPv6        bool   `json:"ipv6"`
 	ScanCount   int    `json:"scanCount"`
+	Location    string `json:"location,omitempty"` // selected exit location; "" or "best" = nearest edge
 }
 
 type Config struct {
@@ -102,10 +105,78 @@ func loadConfig(path string) (*Config, error) {
 	if s.ScanCount <= 0 {
 		s.ScanCount = 120
 	}
+	if p.Loc == "" && s.Location != "best" {
+		p.Loc = s.Location
+	}
+	if p.Loc == "best" || !validLoc(p.Loc) {
+		p.Loc = ""
+	}
 	return &c, nil
 }
 
+func validLoc(l string) bool {
+	if l == "" || len(l) > 24 {
+		return false
+	}
+	for _, r := range l {
+		if !(r >= 'a' && r <= 'z' || r >= '0' && r <= '9' || r == '-') {
+			return false
+		}
+	}
+	return true
+}
+
 func probe(d *Dialer) { emit(probeRun(d)) }
+
+// exitTrace opens one stream through the session and asks ip-api.com who we are: it measures the
+// time to the first byte through the exit and reports the public IP and country the internet sees.
+func exitTrace(s *Session) (rtt time.Duration, ip, country string, err error) {
+	t0 := time.Now()
+	st, err := s.Connect("ip-api.com", 80)
+	if err != nil {
+		return 0, "", "", err
+	}
+	defer st.Close()
+	if _, err = st.Write([]byte("GET /line/?fields=status,query,countryCode HTTP/1.1\r\nHost: ip-api.com\r\nUser-Agent: nimbus\r\nConnection: close\r\n\r\n")); err != nil {
+		return 0, "", "", err
+	}
+	done := make(chan struct{})
+	var body []byte
+	go func() {
+		defer close(done)
+		buf := make([]byte, 4096)
+		for len(body) < 16384 {
+			n, e := st.Read(buf)
+			if n > 0 {
+				if rtt == 0 {
+					rtt = time.Since(t0)
+				}
+				body = append(body, buf[:n]...)
+				if i := strings.Index(string(body), "\r\n\r\n"); i >= 0 && strings.Count(string(body[i:]), "\n") >= 6 {
+					return
+				}
+			}
+			if e != nil {
+				return
+			}
+		}
+	}()
+	select {
+	case <-done:
+	case <-time.After(10 * time.Second):
+		return 0, "", "", errors.New("exit timeout")
+	}
+	if i := strings.Index(string(body), "\r\n\r\n"); i >= 0 {
+		f := strings.Fields(string(body[i+4:]))
+		if len(f) >= 3 && f[0] == "success" {
+			country, ip = f[1], f[2]
+		}
+	}
+	if rtt == 0 || ip == "" {
+		return 0, "", "", errors.New("location unreachable")
+	}
+	return rtt, ip, country, nil
+}
 
 func probeRun(d *Dialer) map[string]any {
 	ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
@@ -125,7 +196,22 @@ func probeRun(d *Dialer) map[string]any {
 	if best == time.Hour {
 		return map[string]any{"t": "result", "ok": false, "m": "no pong"}
 	}
-	return map[string]any{"t": "result", "ok": true, "rtt": best.Milliseconds(), "setup": time.Since(t0).Milliseconds() - best.Milliseconds()*3}
+	res := map[string]any{"t": "result", "ok": true, "rtt": best.Milliseconds(), "setup": time.Since(t0).Milliseconds() - best.Milliseconds()*3}
+	if d.P.Loc != "" || d.P.Trace {
+		rtt, ip, cc, err := exitTrace(s)
+		if err != nil && os.Getenv("NIMBUS_DEBUG") != "" {
+			logf("w", "exit trace: %v", err)
+		}
+		if err != nil {
+			if d.P.Loc != "" {
+				return map[string]any{"t": "result", "ok": false, "m": "Location unavailable"}
+			}
+		} else {
+			res["rtt"] = rtt.Milliseconds()
+			res["ip"], res["country"] = ip, cc
+		}
+	}
+	return res
 }
 
 func friendly(err error) string {

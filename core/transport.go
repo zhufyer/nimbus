@@ -342,7 +342,14 @@ func (d *Dialer) Open(ctx context.Context) (*Session, error) {
 	if d.P.HostHeader != "" {
 		hdr.Set("Host", d.P.HostHeader)
 	}
-	c, _, err := wd.DialContext(ctx, d.P.URL, hdr)
+	target := d.P.URL
+	if d.P.Loc != "" {
+		q := u.Query()
+		q.Set("loc", d.P.Loc)
+		u.RawQuery = q.Encode()
+		target = u.String()
+	}
+	c, _, err := wd.DialContext(ctx, target, hdr)
 	if err != nil {
 		return nil, err
 	}

@@ -28,6 +28,8 @@ final class Core {
         o.put("cleanIp", p.optString("cleanIp", ""));
         o.put("sni", p.optString("sni", ""));
         o.put("hostHeader", p.optString("hostHeader", ""));
+        o.put("loc", p.optString("loc", ""));
+        o.put("trace", p.optBoolean("trace", false));
         return o;
     }
 
@@ -42,6 +44,7 @@ final class Core {
         s.put("doh", settings.optString("doh", ""));
         s.put("ipv6", settings.optBoolean("ipv6", false));
         s.put("scanCount", settings.optInt("scanCount", 120));
+        s.put("location", settings.optString("location", ""));
         cfg.put("settings", s);
         cfg.put("sock", new File(c.getFilesDir(), "tun.sock").getAbsolutePath());
         File f = new File(c.getFilesDir(), name);
