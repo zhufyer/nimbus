@@ -3,7 +3,7 @@
 import html, pathlib
 
 REPO = "https://github.com/zhufyer/nimbus"
-V = "1.0.0"
+V = "1.1.0"
 SITE = "https://dev.staffwind.ir/nimbus/"
 DL = "download/"   # served next to the site
 import re as _re
@@ -53,9 +53,11 @@ T = {
           ("Generate your keys", "Prints IDENTITY_KEY, PSK, PANEL_TOKEN and RELAY_TOKEN. Keep them private.", "npm run keygen"),
           ("Point it at your domain", "In <code>wrangler.jsonc</code>, replace <code>your-domain.com</code> with your domain.", '"routes": [{ "pattern": "example.com/nimbus/*", "zone_name": "example.com" }]'),
           ("Deploy and add the secrets", "Paste each value from step 2 when asked.", "npx wrangler deploy\nnpx wrangler secret put IDENTITY_KEY\nnpx wrangler secret put PSK\nnpx wrangler secret put PANEL_TOKEN"),
-          ("Activate your devices", "Open your private panel. On a phone with Nimbus installed tap <b>Open in app</b>; anywhere else tap <b>Copy link</b> and paste it in <b>Profiles → +</b>. Then press the big button.", "https://example.com/nimbus/panel?key=<PANEL_TOKEN>")],
+          ("Activate your devices", "Open your private panel. On a phone with Nimbus installed tap <b>Open in app</b>; anywhere else tap <b>Copy link</b> and paste it in <b>Profiles → +</b>. Then press the big button.", "https://example.com/nimbus/panel?key=<PANEL_TOKEN>"),
+          ("Add locations (optional)", "Deploys 55 small exit Workers, one per Cloudflare data center, then prints the values for the main Worker. Details in exit/README.md.", "EXIT_TOKEN=$(openssl rand -hex 24) ZONE=example.com ./exit/deploy.sh")],
    q_h="Questions",
    faq=[("Can I deploy without a terminal?", "Yes. In the Cloudflare dashboard create a Worker named nimbus, paste server/worker.js into Edit code, add the secrets IDENTITY_KEY, PSK and PANEL_TOKEN under Settings → Variables and Secrets, and add the route your-domain.com/nimbus/* under Settings → Domains & Routes."),
+
         ("Why don't some Cloudflare-hosted sites open?", "Workers can't open TCP connections to Cloudflare's own IPs. Deploy the optional relay in relay/supabase (a free Supabase Edge Function), then set RELAY_URL and the RELAY_TOKEN secret on the Worker. The README has the exact commands."),
         ("Connecting is slow or fails on my network.", "Open Settings → Tools → Clean IP scanner and apply the fastest IP, then try Settings → TLS fragmentation and a different TLS fingerprint."),
         ("How do I turn on the kill switch on Android?", "Settings → Kill switch opens Android's VPN settings. Turn on Always-on VPN and Block connections without VPN for Nimbus."),
@@ -103,9 +105,11 @@ T = {
           ("ساخت کلیدها", "IDENTITY_KEY، PSK، PANEL_TOKEN و RELAY_TOKEN را چاپ می‌کند. آن‌ها را امن نگه دار.", "npm run keygen"),
           ("تنظیم دامنه", "در <code>wrangler.jsonc</code> به‌جای <code>your-domain.com</code> دامنهٔ خودت را بنویس.", '"routes": [{ "pattern": "example.com/nimbus/*", "zone_name": "example.com" }]'),
           ("انتشار و وارد کردن کلیدها", "هر بار که پرسید، مقدار همان کلید از مرحلهٔ ۲ را بچسبان.", "npx wrangler deploy\nnpx wrangler secret put IDENTITY_KEY\nnpx wrangler secret put PSK\nnpx wrangler secret put PANEL_TOKEN"),
-          ("فعال‌سازی دستگاه‌ها", "پنل خصوصی‌ات را باز کن. روی گوشی‌ای که Nimbus دارد <b>Open in app</b> را بزن؛ در غیر این صورت <b>Copy link</b> را بزن و در <b>پروفایل‌ها ← +</b> بچسبان. بعد دکمهٔ بزرگ وسط را بزن.", "https://example.com/nimbus/panel?key=<PANEL_TOKEN>")],
+          ("فعال‌سازی دستگاه‌ها", "پنل خصوصی‌ات را باز کن. روی گوشی‌ای که Nimbus دارد <b>Open in app</b> را بزن؛ در غیر این صورت <b>Copy link</b> را بزن و در <b>پروفایل‌ها ← +</b> بچسبان. بعد دکمهٔ بزرگ وسط را بزن.", "https://example.com/nimbus/panel?key=<PANEL_TOKEN>"),
+          ("افزودن لوکیشن‌ها (اختیاری)", "۵۵ Worker خروجی کوچک، هرکدام روی یک دیتاسنتر Cloudflare، می‌سازد و مقدارهای Worker اصلی را چاپ می‌کند. جزئیات در exit/README.md.", "EXIT_TOKEN=$(openssl rand -hex 24) ZONE=example.com ./exit/deploy.sh")],
    q_h="سؤالات",
    faq=[("بدون ترمینال هم می‌شود راه انداخت؟", "بله. در داشبورد Cloudflare یک Worker به نام nimbus بساز، محتوای server/worker.js را در Edit code بچسبان، در Settings ← Variables and Secrets سه Secret به نام IDENTITY_KEY، PSK و PANEL_TOKEN اضافه کن و در Settings ← Domains & Routes مسیر your-domain.com/nimbus/* را اضافه کن."),
+
         ("چرا بعضی سایت‌هایی که پشت Cloudflare هستند باز نمی‌شوند؟", "Worker نمی‌تواند به IPهای خود Cloudflare وصل شود. رلهٔ اختیاری در relay/supabase (یک Supabase Edge Function رایگان) را راه بینداز و روی Worker مقدار RELAY_URL و Secret به نام RELAY_TOKEN را تنظیم کن. دستورها در README هست."),
         ("روی شبکهٔ من کند وصل می‌شود یا وصل نمی‌شود.", "تنظیمات ← ابزارها ← اسکنر IP تمیز را بزن و سریع‌ترین IP را اعمال کن، بعد تنظیمات ← تکه‌تکه کردن TLS و یک اثر انگشت دیگر را امتحان کن."),
         ("کیل‌سوییچ اندروید را چطور روشن کنم؟", "تنظیمات ← کیل‌سوییچ تنظیمات VPN اندروید را باز می‌کند. برای Nimbus گزینه‌های Always-on VPN و Block connections without VPN را روشن کن."),
@@ -138,7 +142,7 @@ def page(lang):
     a = lambda p: r + "assets/" + p
     dl = lambda f: r + DL + f
     feats = "".join(f'<div class="card"><div class="ic">{fi(i)}</div><h3>{h}</h3><p>{p}</p></div>' for i, h, p in t["feats"])
-    gallery = "".join(f'<img src="{a(s)}.webp" alt="" loading="lazy">' for s in t["gallery"])
+    gallery = "".join(f'<img src="{a(s)}.webp?v={V}" alt="" loading="lazy">' for s in t["gallery"])
     order = ["windows", "android", "linux"]
     tabs = "".join(f'<button role="tab" data-os="{k}" aria-selected="{str(k == "windows").lower()}">{icon(k)}<span>{t["plat"][k][0]}</span></button>' for k in order)
     panels = ""
@@ -150,7 +154,7 @@ def page(lang):
         panels += (f'<div class="plat" role="tabpanel" data-os="{k}"{hid}>'
                    f'<div class="pinfo"><div class="ph">{icon(k, "osbig")}<div><h3>{name}</h3><span>{sub}</span></div></div><p>{text}</p>'
                    f'<div class="pbtns">{btns}</div><pre><code>{html.escape(t["inst"][k])}</code></pre></div>'
-                   f'<div class="pshot {wide}"><img src="{a(shot)}.webp" alt="Nimbus on {k}" loading="lazy"></div></div>\n')
+                   f'<div class="pshot {wide}"><img src="{a(shot)}.webp?v={V}" alt="Nimbus on {k}" loading="lazy"></div></div>\n')
     steps = "".join(f'<div class="step"><h3>{h}</h3><p>{p}</p><pre><code>{html.escape(c)}</code></pre></div>' for h, p, c in t["steps"])
     faq = "".join(f"<details><summary>{q}</summary><p>{x}</p></details>" for q, x in t["faq"])
     plats = "".join(f'<span title="{t["plat"][k][0]}">{icon(k)}</span>' for k in ["android", "windows", "linux"]) + f'<span title="Cloudflare">{icon("cloudflare")}</span>'
@@ -166,7 +170,7 @@ def page(lang):
 <title>{t["title"]}</title>
 <meta name="description" content="{t["desc"]}">
 <meta property="og:title" content="{t["title"]}"><meta property="og:description" content="{t["desc"]}"><meta property="og:image" content="{SITE}assets/icon.png">
-<link rel="icon" href="{a("favicon.png")}"><link rel="stylesheet" href="{r}style.css">
+<link rel="icon" href="{a("favicon.png")}"><link rel="stylesheet" href="{r}style.css?v={V}">
 <link rel="canonical" href="{canon}"><link rel="alternate" hreflang="en" href="{SITE}"><link rel="alternate" hreflang="fa" href="{SITE}fa/">
 </head>
 <body>
@@ -180,7 +184,7 @@ def page(lang):
 <div class="cta"><a class="btn pri" id="auto" href="#download">{DL_ICON}<span>{t["dl_for"]} <b id="autoName">{w[0]}</b><small id="autoSub">{w[1]}</small></span></a>
 <a class="btn" href="#download">{t["other_plat"]}</a></div>
 <div class="plats">{plats}</div></div>
-<div class="phones"><img src="{a(t["shots"][1])}.webp" alt=""><img src="{a(t["shots"][0])}.webp" alt=""></div>
+<div class="phones"><img src="{a(t["shots"][1])}.webp?v={V}" alt=""><img src="{a(t["shots"][0])}.webp?v={V}" alt=""></div>
 </header>
 
 <section id="features"><h2>{t["f_h"]}</h2><p class="sub">{t["f_sub"]}</p><div class="grid">{feats}</div>
