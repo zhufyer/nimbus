@@ -526,7 +526,7 @@ func serveAPI() (string, error) {
 			http.SetCookie(w, &http.Cookie{Name: "nt", Value: token, Path: "/", HttpOnly: true, SameSite: http.SameSiteStrictMode})
 		}
 		w.Header().Set("Cache-Control", "no-store")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'")
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self' https://dev.staffwind.ir")
 		static.ServeHTTP(w, r)
 	})
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, r *http.Request) {

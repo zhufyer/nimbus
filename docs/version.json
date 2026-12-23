@@ -11,27 +11,27 @@
   },
   "windows-x64": {
    "url": "https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-windows-x64.exe",
-   "sha256": "e77712f7eaad5cba82464302ec715c5b7cf13e58c1c83d5ab9013f33d483a197"
+   "sha256": "2c345439adb8b935b50517588bb791700145d73247045a6522c27897c31d1b0e"
   },
   "windows-arm64": {
    "url": "https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-windows-arm64.exe",
-   "sha256": "a6068fbfa184b8cf88b608497a32e7827f6003cbe38762990b70fd522734ac76"
+   "sha256": "1ffb14304cb46e318ae85ad300774bb17e7342b3e8d1e7b10415c66ad2507cbb"
   },
   "linux-x64": {
    "url": "https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-linux-x64",
-   "sha256": "6945ff12affe7e9f8718aea6a905d8ad09a4153ed599078ab6dbb781d07e63d2"
+   "sha256": "be35735087923da0bc2b9eee17f8c85aea305c0d5b4dcb0bb125d3f89a17ce71"
   },
   "linux-arm64": {
    "url": "https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-linux-arm64",
-   "sha256": "d994b9eb8c38fd7b62d79fcf32c0cb5938584f3a64df4c42641ead5a684c530f"
+   "sha256": "23fbb6b3e33942c8b8cc5768d0f43a184a41e7bd25db76af0f093989fa7fe813"
   },
   "deb-x64": {
    "url": "https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-linux-x64.deb",
-   "sha256": "a7c1fa6c1272fd1d8ce1f58302641b0390b896124bcc517f678cab8a05942309"
+   "sha256": "4c06ead58ab9f6944753fda9b9effe1508cec095e296f35a4da0c4550b05306c"
   },
   "deb-arm64": {
    "url": "https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-linux-arm64.deb",
-   "sha256": "e9a8a52310916b375ac26e3fbdd05cf155941e6e9f3a5535739d885cafbcb674"
+   "sha256": "3af44fe31f8c9848c0216f625a8437fa2ee6f8193f73c77b8e23dba4073b1af4"
   }
  }
 }
