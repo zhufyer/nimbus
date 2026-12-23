@@ -44,10 +44,20 @@ func tunDialControl() (func(network, address string, c syscall.RawConn) error, e
 	return bindToInterface(idx), nil
 }
 
+var instanceMutex windows.Handle
+
 func singleInstance() bool {
 	name, _ := windows.UTF16PtrFromString("Local\\NimbusTunnelApp")
-	_, err := windows.CreateMutex(nil, false, name)
+	h, err := windows.CreateMutex(nil, false, name)
+	instanceMutex = h
 	return !errors.Is(err, windows.ERROR_ALREADY_EXISTS)
+}
+
+func releaseInstance() {
+	if instanceMutex != 0 {
+		windows.CloseHandle(instanceMutex)
+		instanceMutex = 0
+	}
 }
 
 func showError(msg string) {
@@ -65,7 +75,7 @@ func runWindow(url string) {
 	w := webview2.NewWithOptions(webview2.WebViewOptions{
 		AutoFocus:     true,
 		DataPath:      filepath.Join(localAppData, "Nimbus", "WebView2"),
-		WindowOptions: webview2.WindowOptions{Title: "Nimbus", Width: 980, Height: 640, IconId: 1, Center: true},
+		WindowOptions: webview2.WindowOptions{Title: "Nimbus", Width: 960, Height: 720, IconId: 1, Center: true},
 	})
 	if w == nil {
 		showError("Microsoft Edge WebView2 Runtime is required.\nhttps://go.microsoft.com/fwlink/p/?LinkId=2124703")

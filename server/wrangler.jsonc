@@ -3,6 +3,7 @@
   "name": "nimbus",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["global_fetch_strictly_public"],
   "workers_dev": false,
   // Route the tunnel path on your own domain (the domain must be on Cloudflare).
   "routes": [{ "pattern": "your-domain.com/nimbus/*", "zone_name": "your-domain.com" }],
@@ -10,6 +11,9 @@
     "BASE_PATHS": "/nimbus",
     // Optional: TCP relay for Cloudflare-hosted sites (see ../relay). Leave empty to disable.
     "RELAY_URL": "",
+    "EXIT_BASE": "",
+    "EXITS": "",
+    "EXIT_RELAY": "",
     "DIRECT_HEADSTART_MS": "1200",
     "CONNECT_TIMEOUT_MS": "6000"
   },

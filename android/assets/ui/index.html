@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<div id="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="glow" aria-hidden="true"></div>
 
 <main id="app">
   <!-- HOME -->
@@ -20,7 +20,7 @@
 
     <div class="hero">
       <div class="ring" id="ring">
-        <svg class="arc" viewBox="0 0 220 220"><defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#21C9FF"/><stop offset=".55" stop-color="#287BFF"/><stop offset="1" stop-color="#793CFF"/></linearGradient></defs>
+        <svg class="arc" viewBox="0 0 220 220"><defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#34E39A"/><stop offset="1" stop-color="#16B364"/></linearGradient></defs>
           <circle cx="110" cy="110" r="100" class="track"/><circle cx="110" cy="110" r="100" class="prog"/></svg>
         <span class="pulse"></span><span class="pulse p2"></span>
         <button id="power" aria-label="Connect"><svg viewBox="0 0 24 24"><use href="#i-power"/></svg></button>
@@ -30,12 +30,17 @@
       <div class="exit" id="exitTxt"></div>
     </div>
 
-    <button class="loc" id="locCard" data-go="srv">
-      <span class="flag" id="locFlag"></span>
-      <span class="lt"><small data-t="location">مقصد</small><b id="locName">—</b><em id="locHost"></em></span>
-      <span class="bars" id="locBars"><i></i><i></i><i></i><i></i></span>
-      <svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg>
-    </button>
+    <div class="upd hide" id="updBar"><span class="ui"><svg viewBox="0 0 24 24"><use href="#i-down"/></svg></span><div><b id="updTitle"></b><span id="updSub"></span></div><button class="mini" id="updGo" data-t="updNow">به‌روزرسانی</button></div>
+    <div class="locbox">
+      <small class="lbl" data-t="curLoc">لوکیشن انتخابی</small>
+      <button class="loc" id="locCard" data-go="srv">
+        <span class="flag" id="locFlag"></span>
+        <span class="lt"><b id="locName">—</b><em id="locHost"></em></span>
+        <span class="bars" id="locBars"><i></i><i></i><i></i><i></i></span>
+        <svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg>
+      </button>
+      <div class="quick" id="quickLocs"></div>
+    </div>
 
     <div class="card stats">
       <div class="sp">
@@ -56,6 +61,7 @@
   <section class="view" id="v-srv">
     <header class="top"><h1 data-t="servers">لوکیشن‌ها</h1><div class="acts"><button class="ib" id="pingLocs" aria-label="ping"><svg viewBox="0 0 24 24"><use href="#i-bolt"/></svg></button></div></header>
     <div class="search srch"><svg viewBox="0 0 24 24"><use href="#i-search"/></svg><input class="inp" id="locSearch" data-tp="searchLoc" placeholder=""></div>
+    <div class="seg ltabs" id="locTabs"><button data-lt="all" class="on" data-t="ltAll">همه</button><button data-lt="fav" data-t="ltFav">علاقه‌مندی‌ها</button><button data-lt="recent" data-t="ltRecent">اخیر</button></div>
     <button class="best-loc" id="bestLoc"><span class="bl-ic"><svg viewBox="0 0 24 24"><use href="#i-bolt"/></svg></span>
       <span class="lt"><b data-t="bestLoc">بهترین لوکیشن</b><em data-t="bestLocSub">نزدیک‌ترین و سریع‌ترین سرور</em></span><span class="lat" id="bestLat"></span><span class="radio"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></span></button>
     <div id="locList"></div>
@@ -157,7 +163,7 @@
     <h3 data-t="sApp">برنامه</h3>
     <div class="card group">
       <div class="row"><div class="rl"><b data-t="language">زبان</b></div><div class="seg small" data-key="lang"><button data-v="fa">فارسی</button><button data-v="en">English</button></div></div>
-      <div class="row"><div class="rl"><b data-t="version">نسخه</b></div><span class="mono" id="verTxt">1.0.0</span></div>
+      <button class="row nav" id="updRow"><div class="rl"><b data-t="updates">به‌روزرسانی</b><small id="updRowSub"></small></div><svg class="chev" viewBox="0 0 24 24"><use href="#i-chev"/></svg></button>
     </div>
     </div>
     </div>
@@ -180,7 +186,7 @@
 <div class="toast" id="toast"></div>
 
 <svg width="0" height="0" style="position:absolute">
-  <symbol id="i-cloud" viewBox="0 0 64 64"><path d="M18 46a12 12 0 0 1 1.6-23.9A16 16 0 0 1 50 28a9 9 0 0 1-2 17.8z" fill="none" stroke="url(#ag)" stroke-width="5" stroke-linejoin="round"/><path d="M24 37h18M28 30h12" stroke="#21C9FF" stroke-width="4" stroke-linecap="round"/></symbol>
+  <symbol id="i-cloud" viewBox="0 0 64 64"><path d="M18 46a12 12 0 0 1 1.6-23.9A16 16 0 0 1 50 28a9 9 0 0 1-2 17.8z" fill="none" stroke="#F5F5F7" stroke-width="5" stroke-linejoin="round"/><path d="M24 37h18M28 30h12" stroke="#34E39A" stroke-width="4" stroke-linecap="round"/></symbol>
   <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8M6.3 6.8a8 8 0 1 0 11.4 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v14m-6-6 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -199,9 +205,14 @@
   <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="12" cy="5.5" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="18.5" r="1.8" fill="currentColor"/></symbol>
   <symbol id="i-paste" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M9 4V3h6v1" fill="none" stroke="currentColor" stroke-width="1.9"/></symbol>
   <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4.2" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="m11 12 9-9M16.5 6.5l2.5 2.5M14 9l2 2" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-star-f" viewBox="0 0 24 24"><path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" fill="currentColor"/></symbol>
+  <symbol id="i-down2" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.3 2.9 8.2 7 9.5 4.1-1.3 7-5.2 7-9.5V6z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.5 10" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
 </svg>
 <script src="flags.js"></script>
+<script src="locs.js"></script>
 <script src="i18n.js"></script>
 <script src="app.js"></script>
 </body>

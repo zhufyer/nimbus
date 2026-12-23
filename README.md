@@ -18,7 +18,8 @@ Nimbus is a self-hosted tunnel. You deploy a small Worker on your own Cloudflare
 - Windows 10/11: System-proxy mode (no admin) or full VPN through a Wintun adapter (TUN mode), start with Windows
 - Linux desktop app: same interface, GNOME/KDE system proxy or full VPN through TUN, app menu entry and autostart
 - Linux CLI: for servers, local SOCKS5/HTTP proxy
-- 15 exit locations with real country IPs (Frankfurt, Tokyo, Virginia, ...) plus Best Location; if a location fails, the app offers to retry or switch to the best one
+- 55 exit locations in 31 countries, grouped by country like Windscribe: open a country, pick a city. Each exit is a Cloudflare data center with a real IP from that country (see [exit/](exit/)). Best Location picks the nearest edge; if a location fails, the app asks to retry or switch to Best Location
+- In-place updates on every platform
 - Split tunneling per app (Android), bypass LAN, IPv6 leak blocking, custom MTU
 - Anti-censorship: browser TLS fingerprints (Chrome, Firefox, Safari, Edge), TLS ClientHello fragmentation, custom SNI, clean Cloudflare IP per profile
 - Built-in clean IP scanner, latency test for every profile, diagnostics for popular sites
@@ -40,11 +41,14 @@ Nimbus is a self-hosted tunnel. You deploy a small Worker on your own Cloudflare
 
 | Platform | File |
 |---|---|
-| Android (all CPUs) | [Nimbus-1.0.0-android-universal.apk](https://dev.staffwind.ir/nimbus/download/Nimbus-1.0.0-android-universal.apk) |
-| Windows x64 | [Nimbus-1.0.0-windows-x64.exe](https://dev.staffwind.ir/nimbus/download/Nimbus-1.0.0-windows-x64.exe) |
-| Windows ARM64 | [Nimbus-1.0.0-windows-arm64.exe](https://dev.staffwind.ir/nimbus/download/Nimbus-1.0.0-windows-arm64.exe) |
-| Linux desktop | [x64](https://dev.staffwind.ir/nimbus/download/Nimbus-1.0.0-linux-x64.tar.gz) · [ARM64](https://dev.staffwind.ir/nimbus/download/Nimbus-1.0.0-linux-arm64.tar.gz) |
-| Linux CLI | [x64](https://dev.staffwind.ir/nimbus/download/nimbus-cli-1.0.0-linux-x64) · [ARM64](https://dev.staffwind.ir/nimbus/download/nimbus-cli-1.0.0-linux-arm64) |
+| Android (all CPUs) | [Nimbus-1.1.0-android-universal.apk](https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-android-universal.apk) |
+| Windows installer | [x64](https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-windows-x64-setup.exe) · [ARM64](https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-windows-arm64-setup.exe) |
+| Windows portable | [x64](https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-windows-x64.exe) · [ARM64](https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-windows-arm64.exe) |
+| Linux .deb | [x64](https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-linux-x64.deb) · [ARM64](https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-linux-arm64.deb) |
+| Linux tar.gz | [x64](https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-linux-x64.tar.gz) · [ARM64](https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-linux-arm64.tar.gz) |
+| Linux CLI | [x64](https://dev.staffwind.ir/nimbus/download/nimbus-cli-1.1.0-linux-x64) · [ARM64](https://dev.staffwind.ir/nimbus/download/nimbus-cli-1.1.0-linux-arm64) |
+
+The apps check for new versions and update in place: Windows and Linux swap the program file and restart, Android installs the new APK over the old one. Profiles and settings stay.
 
 Checksums: [SHA256SUMS.txt](dist/SHA256SUMS.txt). Windows needs the Microsoft Edge WebView2 Runtime (built into Windows 11 and current Windows 10).
 
@@ -137,13 +141,14 @@ Changing `IDENTITY_KEY` or `PSK` invalidates existing profiles; download them ag
 
 **Android:** install the APK, add a profile, press connect and allow the VPN. For a kill switch, open **Settings → Kill switch** and turn on *Always-on VPN* and *Block connections without VPN*. If connecting is slow or fails on your network, try **Tools → Clean IP scanner** and **Settings → TLS fragmentation**.
 
-**Windows:** run `Nimbus-…-windows-x64.exe`. *System proxy* mode needs no admin and covers browsers and most apps. *Full VPN (TUN)* captures all traffic; Nimbus asks for administrator rights when you connect. The local proxy (SOCKS5 + HTTP) listens on `127.0.0.1:10808`.
+**Windows:** run `Nimbus-…-windows-x64-setup.exe` (per-user install, no admin; Start menu and desktop shortcuts, uninstall from Settings → Apps). *System proxy* mode needs no admin and covers browsers and most apps. *Full VPN (TUN)* captures all traffic; Nimbus asks for administrator rights when you connect. The local proxy (SOCKS5 + HTTP) listens on `127.0.0.1:10808`.
 
 **Linux desktop:**
 
 ```bash
-tar xzf Nimbus-1.0.0-linux-x64.tar.gz && cd Nimbus-1.0.0-linux-x64
-./install.sh        # adds Nimbus to your app menu; asks sudo once to enable TUN mode
+sudo apt install ./Nimbus-1.1.0-linux-x64.deb      # installs to /opt/nimbus, enables TUN mode
+# or, per user without a package:
+tar xzf Nimbus-1.1.0-linux-x64.tar.gz && cd Nimbus-1.1.0-linux-x64 && ./install.sh
 ```
 
 The window uses Chromium, Chrome, Edge or Brave when one is installed, otherwise your default browser. `nimbus --no-window` runs it headless and prints the local UI address.
@@ -151,9 +156,9 @@ The window uses Chromium, Chrome, Edge or Brave when one is installed, otherwise
 **Linux CLI (servers):**
 
 ```bash
-chmod +x nimbus-cli-1.0.0-linux-x64
-./nimbus-cli-1.0.0-linux-x64 proxy profile.json 127.0.0.1:10808     # SOCKS5/HTTP proxy
-./nimbus-cli-1.0.0-linux-x64 selftest profile.json                    # check the tunnel
+chmod +x nimbus-cli-1.1.0-linux-x64
+./nimbus-cli-1.1.0-linux-x64 proxy profile.json 127.0.0.1:10808     # SOCKS5/HTTP proxy
+./nimbus-cli-1.1.0-linux-x64 selftest profile.json                    # check the tunnel
 ```
 
 `profile.json` is `{"profile": <the JSON from your panel>, "settings": {}}`.
@@ -167,11 +172,11 @@ SDK=/path/to/android-sdk ./build.sh
 # Linux desktop app / CLI
 cd core && go build -tags gui -o nimbus . && go build -o nimbus-cli .
 
-# Windows
-cd core && GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -ldflags "-s -w -H windowsgui" -o Nimbus.exe .
+# Windows (exe + NSIS installer) and Linux (.deb, tar.gz, CLI), x64 and ARM64
+./build-desktop.sh
 ```
 
-Layout: `server/` Worker · `relay/` optional relay · `core/` Go engine shared by every client · `android/` Android app · `docs/` website.
+Layout: `server/` Worker · `exit/` location exits · `relay/` optional relay · `core/` Go engine shared by every client · `android/` Android app · `docs/` website.
 
 ## Privacy
 

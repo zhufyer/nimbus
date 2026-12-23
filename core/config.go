@@ -115,7 +115,7 @@ func loadConfig(path string) (*Config, error) {
 }
 
 func validLoc(l string) bool {
-	if l == "" || len(l) > 24 {
+	if l == "" || len(l) > 40 {
 		return false
 	}
 	for _, r := range l {

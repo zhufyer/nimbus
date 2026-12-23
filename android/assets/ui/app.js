@@ -17,38 +17,21 @@ const N = window.NimbusNative || (() => {
     saveSettings(j) { mem.settings = JSON.parse(j); }, splitApps: () => JSON.stringify(mem.apps), saveSplitApps(j) { mem.apps = JSON.parse(j); },
     totals: () => '{"total":5368709120}', resetTotals() {},
     importProfile(i, cb) { later(cb, { ok: true, profile: { id: "p" + Date.now(), name: "Imported", url: "wss://example.com/nimbus/", pub: "04" + "c".repeat(128), psk: "d".repeat(64) } }); },
-    probe(p, cb) { const q = JSON.parse(p), cc = { "eu-central-1": "DE", "us-east-1": "US", "ap-northeast-1": "JP", "eu-west-2": "GB" }[q.loc] || "CH";
-      later(cb, Object.assign({ ok: true, rtt: (q.loc ? 60 : 12) + (Math.random() * 90 | 0) }, q.trace || q.loc ? { ip: q.loc ? "3.120.181." + (40 + Math.random() * 200 | 0) : "104.28.214.7", country: cc } : {}), 400 + Math.random() * 900); },
+    probe(p, cb) { const q = JSON.parse(p), e = (window.NIMBUS_LOCS || []).find(x => x[0] === q.loc), cc = e ? e[1].toUpperCase() : "DE";
+      later(cb, Object.assign({ ok: true, rtt: (q.loc ? 40 : 12) + (Math.random() * 90 | 0) }, q.trace || q.loc ? { ip: "104.28." + (100 + Math.random() * 120 | 0) + "." + (Math.random() * 250 | 0), country: cc } : {}), 400 + Math.random() * 900); },
     platform: () => new URLSearchParams(location.search).get("os") || "android",
     selftest(p, cb) { later(cb, { ok: true, tests: ["Google", "Cloudflare", "Telegram", "YouTube", "Instagram", "X"].map((n, i) => ({ name: n, ok: i !== 5, ms: 120 + i * 90, status: "HTTP/1.1 200 OK" })) }, 1500); },
     scan(p, cb) { let d = 0; const iv = setInterval(() => { d += 10; UI.event({ t: "progress", cb, done: d, total: 120, found: d / 4 | 0 }); if (d >= 120) { clearInterval(iv); UI.reply(cb, { ok: true, ips: [{ ip: "104.17.212.33", tls: 61, rtt: 9, ok: true }, { ip: "172.66.40.12", tls: 74, rtt: 11, ok: true }, { ip: "162.159.135.42", tls: 98, ok: false }] }); } }, 150); },
     apps(cb) { later(cb, [{ pkg: "org.telegram.messenger", name: "Telegram" }, { pkg: "com.instagram.android", name: "Instagram" }, { pkg: "com.google.android.youtube", name: "YouTube" }, { pkg: "com.whatsapp", name: "WhatsApp" }], 300); },
-    appIcon(p, cb) { later(cb, "", 50); }, clipboard: () => "", copy() {}, share() {}, haptic() {}, openVpnSettings() {}, openUrl() {}, version: () => "1.0.0", exit() {}
+    appIcon(p, cb) { later(cb, "", 50); }, clipboard: () => "", copy() {}, share() {}, haptic() {}, openVpnSettings() {}, openUrl() {}, version: () => "1.1.0", exit() {}
   };
 })();
 
 const OS = N.platform ? N.platform() : "android";
-// Exit locations (relay regions). "best" = the nearest Cloudflare edge.
-const LOCS = [
-  ["eu-central-1", "de", "EU", "Frankfurt", "فرانکفورت", "Germany", "آلمان"],
-  ["eu-central-2", "ch", "EU", "Zurich", "زوریخ", "Switzerland", "سوئیس"],
-  ["eu-west-1", "ie", "EU", "Dublin", "دوبلین", "Ireland", "ایرلند"],
-  ["eu-west-2", "gb", "EU", "London", "لندن", "United Kingdom", "انگلستان"],
-  ["eu-west-3", "fr", "EU", "Paris", "پاریس", "France", "فرانسه"],
-  ["us-east-1", "us", "NA", "Virginia", "ویرجینیا", "United States", "آمریکا"],
-  ["us-west-1", "us", "NA", "California", "کالیفرنیا", "United States", "آمریکا"],
-  ["us-west-2", "us", "NA", "Oregon", "اورگان", "United States", "آمریکا"],
-  ["ca-central-1", "ca", "NA", "Montreal", "مونترال", "Canada", "کانادا"],
-  ["ap-northeast-1", "jp", "AS", "Tokyo", "توکیو", "Japan", "ژاپن"],
-  ["ap-northeast-2", "kr", "AS", "Seoul", "سئول", "South Korea", "کرهٔ جنوبی"],
-  ["ap-southeast-1", "sg", "AS", "Singapore", "سنگاپور", "Singapore", "سنگاپور"],
-  ["ap-southeast-2", "au", "AS", "Sydney", "سیدنی", "Australia", "استرالیا"],
-  ["ap-south-1", "in", "AS", "Mumbai", "بمبئی", "India", "هند"],
-  ["sa-east-1", "br", "SA", "São Paulo", "سائوپائولو", "Brazil", "برزیل"],
-].map(([id, cc, g, ce, cf, ne, nf]) => ({ id, cc, g, city: { en: ce, fa: cf }, country: { en: ne, fa: nf } }));
-const CC_NAMES = { US: ["United States", "آمریکا"], DE: ["Germany", "آلمان"], CH: ["Switzerland", "سوئیس"], IE: ["Ireland", "ایرلند"], GB: ["United Kingdom", "انگلستان"], FR: ["France", "فرانسه"],
-  CA: ["Canada", "کانادا"], JP: ["Japan", "ژاپن"], KR: ["South Korea", "کرهٔ جنوبی"], SG: ["Singapore", "سنگاپور"], AU: ["Australia", "استرالیا"], IN: ["India", "هند"], BR: ["Brazil", "برزیل"],
-  NL: ["Netherlands", "هلند"], TR: ["Türkiye", "ترکیه"], AE: ["UAE", "امارات"], IR: ["Iran", "ایران"] };
+// Exit locations come from locs.js: [id, country code, city (en), city (fa)]. "best" = nearest edge.
+const CC_NAMES = window.NIMBUS_COUNTRIES || {};
+const LOCS = (window.NIMBUS_LOCS || []).map(([id, cc, ce, cf]) => ({ id, cc, city: { en: ce, fa: cf || ce },
+  country: { en: (CC_NAMES[cc.toUpperCase()] || [cc])[0], fa: (CC_NAMES[cc.toUpperCase()] || [cc, cc])[1] } }));
 document.documentElement.dataset.os = OS;
 
 // ───────── state ─────────
@@ -62,7 +45,7 @@ const t = k => L()[k] ?? I18N.en[k] ?? k;
 const lang = () => (S.settings.lang === "en" ? "en" : "fa");
 const locOf = id => LOCS.find(l => l.id === id) || null;
 const curLoc = () => locOf(S.settings.location) ;
-const flagImg = cc => FLAGS[cc] ? `<img class="fl" src="${FLAGS[cc]}" alt="">` : `<span class="fl best"><svg viewBox="0 0 24 24"><use href="#i-bolt"/></svg></span>`;
+const flagImg = cc => FLAGS[cc] ? `<img class="fl" src="${FLAGS[cc]}" alt="">` : `<span class="fl best"><svg viewBox="0 0 24 24" width="14" height="14"><use href="#i-bolt"/></svg></span>`;
 const ccName = cc => { const n = CC_NAMES[(cc || "").toUpperCase()]; return n ? n[lang() === "en" ? 0 : 1] : (cc || ""); };
 const call = (fn, ...args) => new Promise(res => { const id = "cb" + (++S.cbSeq); S.callbacks[id] = res; N[fn](...args, id); });
 const haptic = () => { try { N.haptic(); } catch (e) {} };
@@ -89,6 +72,9 @@ function applyLang() {
 
 // ───────── navigation ─────────
 function go(tab) {
+  if (OS !== "android" && tab === "srv") tab = "home";
+  document.body.classList.toggle("dual", OS !== "android" && tab === "home");
+  if (OS !== "android" && tab === "home" && !S.pinged) { S.pinged = true; setTimeout(pingLocations, 400); }
   if (S.tab === tab) return;
   S.tab = tab;
   $$(".view").forEach(v => v.classList.toggle("active", v.id === "v-" + tab));
@@ -104,7 +90,7 @@ const current = () => S.profiles.find(p => p.id === S.sel) || S.profiles[0];
 
 function renderState() {
   const st = S.state;
-  document.body.className = "s-" + st;
+  document.body.classList.remove("s-disconnected", "s-connecting", "s-reconnecting", "s-connected", "s-error"); document.body.classList.add("s-" + st);
   $("#stTxt").textContent = t("st_" + st); { const ss = document.getElementById("sideState"); if (ss) ss.textContent = t("st_" + st); }
   $("#stSub").textContent = st === "error" ? "" : t("sub_" + st);
   const p = current(), L0 = curLoc();
@@ -116,7 +102,7 @@ function renderState() {
   ex.innerHTML = st === "connected" && S.exit ? `${FLAGS[S.exit.country.toLowerCase()] ? `<img class="fl" src="${FLAGS[S.exit.country.toLowerCase()]}" alt="">` : ""}<span>${t("exitIp")}</span><b>${esc(S.exit.ip)}</b><em>${esc(ccName(S.exit.country))}</em>` : "";
   $("#locBars").dataset.q = latQ(ms);
   $("#rttTxt").textContent = st === "connected" ? (S.rtt >= 0 ? S.rtt + " ms" : "•") : st === "connecting" || st === "reconnecting" ? "…" : "OFF";
-  document.documentElement.style.setProperty("--acc", st === "connected" ? "#00D99B" : st === "error" ? "#FF4D5E" : st === "disconnected" ? "#5E6C95" : "#21C9FF");
+  document.documentElement.style.setProperty("--acc", st === "connected" ? "#22C55E" : st === "error" ? "#EF4444" : st === "disconnected" ? "#71717A" : "#F5B400");
   const showErr = st === "error" && S.msg;
   $("#errBanner").classList.toggle("hide", !showErr);
   if (showErr) { $("#errTitle").textContent = t("errTitle"); $("#errMsg").textContent = S.msg; }
@@ -145,12 +131,12 @@ function drawSpark() {
     g.beginPath();
     pts.forEach((p, i) => { const x = w - (pts.length - 1 - i) * (w / (n - 1)), y = h - 2 - (p[idx] / max) * (h - 6); i ? g.lineTo(x, y) : g.moveTo(x, y); });
     g.strokeStyle = color; g.lineWidth = 2; g.lineJoin = "round"; g.stroke();
-    if (fill) { g.lineTo(w, h); g.lineTo(w - (pts.length - 1) * (w / (n - 1)), h); g.closePath(); const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, fill); gr.addColorStop(1, "rgba(40,123,255,0)"); g.fillStyle = gr; g.fill(); }
+    if (fill) { g.lineTo(w, h); g.lineTo(w - (pts.length - 1) * (w / (n - 1)), h); g.closePath(); const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, fill); gr.addColorStop(1, "rgba(34,197,94,0)"); g.fillStyle = gr; g.fill(); }
   };
   g.strokeStyle = "rgba(137,154,200,.08)"; g.lineWidth = 1;
   for (let i = 1; i < 3; i++) { g.beginPath(); g.moveTo(0, h * i / 3); g.lineTo(w, h * i / 3); g.stroke(); }
-  line(1, "#21C9FF", "rgba(33,201,255,.28)");
-  line(0, "#9B7BFF", null);
+  line(1, "#22C55E", "rgba(34,197,94,.22)");
+  line(0, "rgba(245,245,247,.75)", null);
 }
 
 $("#power").addEventListener("click", () => {
@@ -164,42 +150,74 @@ function doConnect() { S.state = "connecting"; S.msg = ""; S.exit = null; S.trie
 // ───────── locations ─────────
 function renderLocations() {
   const q = ($("#locSearch").value || "").trim().toLowerCase(), sel = S.settings.location || "best", lg = lang();
+  const favs = S.settings.favs || [], recent = S.settings.recent || [], lt = S.ltab || "all";
+  $$("#locTabs button").forEach(b => b.classList.toggle("on", b.dataset.lt === lt));
   $("#bestLoc").classList.toggle("sel", sel === "best");
   const bl = S.lping.best; $("#bestLat").textContent = bl == null ? "" : bl < 0 ? "—" : bl + " ms"; $("#bestLat").className = "lat " + latClass(bl);
-  const groups = ["EU", "NA", "AS", "SA"].map(g => {
-    const rows = LOCS.filter(l => l.g === g && (!q || [l.city.en, l.city.fa, l.country.en, l.country.fa, l.id].some(x => x.toLowerCase().includes(q))));
-    if (!rows.length) return "";
-    return `<div class="lgrp"><h3>${t("g" + g)}</h3><div class="card group locs">` + rows.map(l => {
-      const ms = S.lping[l.id];
-      return `<button class="lrow${sel === l.id ? " sel" : ""}" data-loc="${l.id}">${flagImg(l.cc)}<span class="lt"><b>${esc(l.city[lg])}</b><em>${esc(l.country[lg])}</em></span>` +
-        `<span class="lat ${latClass(ms)}">${ms == null ? "" : ms < 0 ? "—" : ms + " ms"}</span><span class="bars" data-q="${latQ(ms)}"><i></i><i></i><i></i><i></i></span><span class="radio"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg></span></button>`;
-    }).join("") + `</div></div>`;
-  }).join("");
-  $("#locList").innerHTML = groups;
-  $$("#locList [data-loc]").forEach(b => b.onclick = () => chooseLocation(b.dataset.loc));
+  const match = l => !q || [l.city.en, l.city.fa, l.country.en, l.country.fa, l.cc].some(x => x.toLowerCase().includes(q));
+  let pool = LOCS.filter(match);
+  if (lt === "fav") pool = pool.filter(l => favs.includes(l.id));
+  if (lt === "recent") pool = recent.map(locOf).filter(l => l && match(l));
+  const byCc = new Map();
+  pool.forEach(l => { if (!byCc.has(l.cc)) byCc.set(l.cc, []); byCc.get(l.cc).push(l); });
+  const ccs = [...byCc.keys()];
+  if (lt === "all") ccs.sort((x, y) => byCc.get(x)[0].country[lg].localeCompare(byCc.get(y)[0].country[lg], lg));
+  const city = l => { const ms = S.lping[l.id];
+    return `<div class="city${sel === l.id ? " sel" : ""}" role="button" data-loc="${l.id}"><span class="nm">${esc(l.city[lg])}${lg === "fa" && l.city.en !== l.city.fa ? `<small>${esc(l.city.en)}</small>` : ""}</span>` +
+      `<span class="lat ${latClass(ms)}">${ms == null ? "" : ms < 0 ? "—" : ms + " ms"}</span><span class="bars" data-q="${latQ(ms)}"><i></i><i></i><i></i><i></i></span>` +
+      `<button class="star${favs.includes(l.id) ? " on" : ""}" data-fav="${l.id}" aria-label="favorite"><svg viewBox="0 0 24 24"><use href="#i-star${favs.includes(l.id) ? "-f" : ""}"/></svg></button></div>`; };
+  const open = S.openCc || new Set();
+  $("#locList").innerHTML = ccs.map(cc => { const ls = byCc.get(cc), on = open.has(cc) || !!q || lt !== "all", hasSel = ls.some(l => l.id === sel);
+    return `<div class="cty${on ? " open" : ""}${hasSel ? " sel" : ""}" data-cc="${cc}"><button class="crow">${flagImg(cc)}<span class="lt"><b>${esc(ls[0].country[lg])}</b><small class="cnt">${ls.length} ${t(ls.length === 1 ? "city1" : "cityN")}</small></span><svg class="tw" viewBox="0 0 24 24"><use href="#i-down2"/></svg></button>` +
+      `<div class="cities">${ls.map(city).join("")}</div></div>`; }).join("") || `<p class="note">${esc(t(lt === "fav" ? "noFavs" : "noResults"))}</p>`;
+  $$("#locList .cty").forEach(c => { $(".crow", c).onclick = () => toggleCountry(c.dataset.cc); });
+  $$("#locList .city").forEach(b => b.onclick = e => { if (e.target.closest("[data-fav]")) return; chooseLocation(b.dataset.loc); });
+  $$("#locList [data-fav]").forEach(b => b.onclick = e => { e.stopPropagation(); toggleFav(b.dataset.fav); });
+  renderQuick();
+}
+function toggleCountry(cc) {
+  haptic(); S.openCc = S.openCc || new Set();
+  if (S.openCc.has(cc)) S.openCc.delete(cc); else { S.openCc.add(cc); pingLocs(LOCS.filter(l => l.cc === cc && S.lping[l.id] == null).map(l => l.id)); }
+  renderLocations();
+}
+function toggleFav(id) {
+  haptic(); const f = new Set(S.settings.favs || []); f.has(id) ? f.delete(id) : f.add(id);
+  S.settings.favs = [...f]; N.saveSettings(JSON.stringify(S.settings)); renderLocations();
+}
+$$("#locTabs button").forEach(b => b.onclick = () => { S.ltab = b.dataset.lt; haptic(); renderLocations(); });
+function renderQuick() {
+  const sel = S.settings.location || "best", lg = lang();
+  const ids = ["best", ...(S.settings.recent || []).filter(id => locOf(id)).slice(0, 4)];
+  $("#quickLocs").innerHTML = ids.map(id => { const l = locOf(id);
+    return `<button class="qc${sel === id ? " on" : ""}" data-q="${id}">${flagImg(l ? l.cc : "")}<span>${esc(l ? l.city[lg] : t("bestLoc"))}</span></button>`; }).join("");
+  $$("#quickLocs [data-q]").forEach(b => b.onclick = () => chooseLocation(b.dataset.q, true));
 }
 $("#bestLoc").onclick = () => chooseLocation("best");
 $("#locSearch").addEventListener("input", renderLocations);
-function chooseLocation(id) {
+function chooseLocation(id, stay) {
   haptic();
   const prev = S.settings.location || "best";
-  S.settings.location = id; N.saveSettings(JSON.stringify(S.settings));
+  S.settings.location = id;
+  if (id !== "best") S.settings.recent = [id, ...(S.settings.recent || []).filter(x => x !== id)].slice(0, 8);
+  N.saveSettings(JSON.stringify(S.settings));
   renderLocations(); renderState();
-  setTimeout(() => go("home"), 200);
+  if (!stay && OS === "android") setTimeout(() => go("home"), 200);
   if (prev === id) return;
   if (S.state === "connected" || S.state === "connecting" || S.state === "reconnecting") {
     toast(t("locChanged")); S.reconnectTo = true; N.disconnect();
   }
 }
-async function pingLocations() {
-  const p = current(); if (!p) return;
-  S.lping = { best: null }; renderLocations();
-  const jobs = [["best", Object.assign({}, p, { trace: true })], ...LOCS.map(l => [l.id, Object.assign({}, p, { loc: l.id })])];
+async function pingLocs(ids) {
+  const p = current(); if (!p || !ids.length) return;
+  ids.forEach(id => { S.lping[id] = null; });
   let i = 0;
-  const worker = async () => { while (i < jobs.length) { const [id, prof] = jobs[i++]; const r = await call("probe", JSON.stringify(prof)); S.lping[id] = r && r.ok ? r.rtt : -1; renderLocations(); } };
-  await Promise.all([worker(), worker(), worker(), worker()]);
+  const worker = async () => { while (i < ids.length) { const id = ids[i++];
+    const r = await call("probe", JSON.stringify(Object.assign({}, p, id === "best" ? { trace: true } : { loc: id })));
+    S.lping[id] = r && r.ok ? r.rtt : -1; renderLocations(); } };
+  await Promise.all([worker(), worker(), worker()]);
   renderState();
 }
+function pingLocations() { pingLocs(["best", ...[...(S.openCc || [])].flatMap(cc => LOCS.filter(l => l.cc === cc).map(l => l.id)), ...(S.settings.favs || [])].filter((x, i, a) => a.indexOf(x) === i)); }
 $("#pingLocs").addEventListener("click", () => { haptic(); pingLocations(); });
 async function fetchExit() {
   const p = current(); if (!p) return;
@@ -390,7 +408,7 @@ function renderSettings() {
   let n = 0; try { n = JSON.parse(N.splitApps()).length; } catch (e) {}
   $("#appsCount").textContent = n + " " + t("appsSel");
   $("#appsBtn").style.opacity = S.settings.splitMode === "off" ? .45 : 1;
-  $("#verTxt").textContent = N.version(); { const sv = document.getElementById("sideVer"); if (sv) sv.textContent = "v" + N.version(); }
+  renderUpdate(); { const sv = document.getElementById("sideVer"); if (sv) sv.textContent = "v" + N.version(); }
   if (OS !== "android") {
     if (OS === "linux") $("#autostartLbl").textContent = t("autostartLinux");
     $("#modeSub").textContent = t(S.settings.mode === "tun" ? "modeTunSub" : "modeProxySub");
@@ -482,6 +500,9 @@ const UI = window.NimbusUI = {
     } else if (ev.t === "progress") {
       $("#scanBar").style.width = Math.round(100 * ev.done / ev.total) + "%";
       $("#scanTxt").textContent = `${ev.done}/${ev.total} · ${ev.found} ✓`;
+    } else if (ev.t === "update") {
+      S.updState = ev.s === "download" ? t("updDl").replace("{0}", ev.p) : ev.s === "installing" ? t("updInst") : ev.s === "restart" ? t("updRestart") : ev.s === "error" ? t("updErr") + " " + (ev.m || "") : "";
+      renderUpdate();
     } else if (ev.t === "toast") {
       toast(t(ev.k));
     } else if (ev.t === "import") {
@@ -493,10 +514,41 @@ const UI = window.NimbusUI = {
   back() { if (S.sheet) { closeSheet(); return true; } if (S.tab !== "home") { go("home"); return true; } return false; },
 };
 
+// ───────── updates (in place: the app swaps itself, settings stay) ─────────
+const UPDATE_URL = "https://dev.staffwind.ir/nimbus/version.json";
+const newer = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+async function checkUpdate(manual) {
+  try {
+    const r = await fetch(UPDATE_URL + "?t=" + Date.now(), { cache: "no-store" }); const j = await r.json();
+    const mine = N.version ? N.version() : "0";
+    const kind = OS === "android" ? "android" : (N.installKind ? N.installKind() : "");
+    const f = j.files && j.files[kind];
+    if (f && newer(j.version, mine)) { S.update = { v: j.version, url: f.url, sha: f.sha256, notes: (j.notes || {})[lang()] || "" }; }
+    else { S.update = null; if (manual) toast(t("upToDate")); }
+  } catch (e) { if (manual) toast(t("updErr")); }
+  renderUpdate();
+}
+function renderUpdate() {
+  const u = S.update, bar = $("#updBar");
+  bar.classList.toggle("hide", !u);
+  if (u) { $("#updTitle").textContent = t("updAvail").replace("{0}", u.v); $("#updSub").textContent = S.updState || u.notes || t("updSub"); }
+  $("#updRowSub").textContent = u ? t("updAvail").replace("{0}", u.v) : t("verCur").replace("{0}", N.version ? N.version() : "");
+}
+function startUpdate() {
+  const u = S.update; if (!u) { checkUpdate(true); return; }
+  haptic();
+  if (OS === "android") { N.openUrl(u.url); return; }
+  S.updState = t("updDl").replace("{0}", "0"); renderUpdate(); N.update(u.url, u.sha);
+}
+$("#updGo").onclick = startUpdate;
+$("#updRow").onclick = startUpdate;
+setTimeout(checkUpdate, 2500); setInterval(checkUpdate, 6 * 3600 * 1000);
+
 // ───────── boot ─────────
 loadSettings(); loadProfiles();
 try { UI.event(JSON.parse(N.state())); } catch (e) {}
 applyLang();
+if (OS !== "android") { S.tab = ""; go("home"); }
 document.fonts && document.fonts.ready.then(() => drawSpark());
 addEventListener("resize", drawSpark);
 if (!window.NimbusNative) { UI.insets(28, 0); }

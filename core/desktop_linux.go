@@ -271,6 +271,13 @@ func singleInstance() bool {
 	return true
 }
 
+func releaseInstance() {
+	if lockFile != nil {
+		lockFile.Close()
+		lockFile = nil
+	}
+}
+
 func showError(msg string) {
 	fmt.Fprintln(os.Stderr, "nimbus:", msg)
 	if _, err := exec.LookPath("zenity"); err == nil {
@@ -295,7 +302,7 @@ func runWindow(url string) {
 		if err != nil {
 			continue
 		}
-		cmd := exec.Command(path, "--app="+url, "--user-data-dir="+profile, "--window-size=980,660", "--class=Nimbus",
+		cmd := exec.Command(path, "--app="+url, "--user-data-dir="+profile, "--window-size=960,720", "--class=Nimbus",
 			"--no-first-run", "--no-default-browser-check", "--disable-sync", "--disable-features=Translate")
 		cmd.Env = append(os.Environ(), "no_proxy=127.0.0.1,localhost", "NO_PROXY=127.0.0.1,localhost")
 		if cmd.Start() == nil {

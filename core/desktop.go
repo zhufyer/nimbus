@@ -29,7 +29,7 @@ import (
 //go:embed winui
 var uiFS embed.FS
 
-const version = "1.0.0"
+const version = "1.1.0"
 
 var (
 	dataDir   string
@@ -469,6 +469,11 @@ func apiCall(name string, args []json.RawMessage) any {
 		withStore(func(s *Store) { s.Total = 0 })
 	case "clipboard":
 		return readClipboard()
+	case "update":
+		go selfUpdate(arg(0), arg(1))
+		return true
+	case "installKind":
+		return installKind()
 	case "openUrl":
 		openURL(arg(0))
 	case "importProfile":
@@ -585,6 +590,7 @@ func main() {
 	os.MkdirAll(dataDir, 0o700)
 	storePath = filepath.Join(dataDir, "store.json")
 	repairProxy()
+	cleanupOldBinary()
 
 	tb := make([]byte, 24)
 	rand.Read(tb)

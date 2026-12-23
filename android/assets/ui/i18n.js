@@ -1,5 +1,7 @@
 window.I18N = {
   fa: {
+    updAvail: "نسخهٔ {0} آماده است", updSub: "بدون نصب دوباره؛ تنظیمات می‌ماند", updNow: "به‌روزرسانی", updates: "به‌روزرسانی", verCur: "نسخهٔ {0}، آخرین نسخه", upToDate: "آخرین نسخه را داری", updErr: "به‌روزرسانی انجام نشد.", updDl: "در حال دانلود… {0}%", updInst: "در حال نصب…", updRestart: "در حال اجرای دوباره…",
+    curLoc: "لوکیشن انتخابی", ltAll: "همه", ltFav: "علاقه‌مندی‌ها", ltRecent: "اخیر", city1: "شهر", cityN: "شهر", noFavs: "هنوز لوکیشنی ستاره نزده‌ای.", noResults: "چیزی پیدا نشد.",
     tSrv: "لوکیشن‌ها", servers: "لوکیشن‌ها", searchLoc: "جستجوی کشور یا شهر", bestLoc: "بهترین لوکیشن", bestLocSub: "نزدیک‌ترین و سریع‌ترین سرور Cloudflare",
     locNote: "لوکیشن‌ها به رلهٔ سرور نیاز دارند. اگر سرورت رله ندارد فقط «بهترین لوکیشن» کار می‌کند.",
     gEU: "اروپا", gNA: "آمریکای شمالی", gAS: "آسیا و اقیانوسیه", gSA: "آمریکای جنوبی",
@@ -40,6 +42,8 @@ window.I18N = {
     errTitle: "اتصال برقرار نشد", timeout: "پاسخی نیامد", failed: "ناموفق",
   },
   en: {
+    updAvail: "Version {0} is ready", updSub: "Installs in place, your settings stay", updNow: "Update", updates: "Updates", verCur: "Version {0}, up to date", upToDate: "You're on the latest version", updErr: "Update failed.", updDl: "Downloading… {0}%", updInst: "Installing…", updRestart: "Restarting…",
+    curLoc: "Selected location", ltAll: "All", ltFav: "Favorites", ltRecent: "Recent", city1: "city", cityN: "cities", noFavs: "Star a location to keep it here.", noResults: "No matches.",
     tSrv: "Locations", servers: "Locations", searchLoc: "Search country or city", bestLoc: "Best Location", bestLocSub: "Nearest and fastest Cloudflare server",
     locNote: "Locations need the server relay. Without it, only Best Location works.",
     gEU: "Europe", gNA: "North America", gAS: "Asia Pacific", gSA: "South America",

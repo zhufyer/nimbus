@@ -20,7 +20,8 @@ Nimbus یک تونل شخصی است. یک Worker کوچک روی حساب Cloud
 - ویندوز ۱۰ و ۱۱: حالت پروکسی سیستم (بدون ادمین) یا VPN کامل با آداپتور Wintun (حالت TUN)، اجرا با شروع ویندوز
 - لینوکس دسکتاپ: همان رابط کاربری، پروکسی سیستم GNOME/KDE یا VPN کامل با TUN، آیکن در منوی برنامه‌ها و اجرای خودکار
 - لینوکس خط فرمان: برای سرورها، پروکسی محلی SOCKS5/HTTP
-- ۱۵ لوکیشن خروجی با IP واقعی هر کشور (فرانکفورت، توکیو، ویرجینیا و...) به‌همراه «بهترین لوکیشن»؛ اگر لوکیشنی وصل نشود، برنامه می‌پرسد دوباره تلاش کند یا به بهترین لوکیشن برود
+- ۵۵ لوکیشن در ۳۱ کشور، دسته‌بندی‌شده بر اساس کشور مثل Windscribe: کشور را باز کن و شهر را انتخاب کن. هر خروجی یک دیتاسنتر Cloudflare با IP واقعی همان کشور است (پوشهٔ exit). اگر لوکیشنی وصل نشود، برنامه می‌پرسد دوباره تلاش کند یا به بهترین لوکیشن برود
+- به‌روزرسانی درجا در همهٔ پلتفرم‌ها؛ بدون نصب دوباره
 - تونل انتخابی برای هر برنامه (اندروید)، دور زدن شبکهٔ محلی، جلوگیری از نشتی IPv6، MTU دلخواه
 - ضدفیلتر: اثر انگشت TLS مرورگرها (Chrome، Firefox، Safari، Edge)، تکه‌تکه کردن TLS، SNI دلخواه، IP تمیز Cloudflare برای هر پروفایل
 - اسکنر IP تمیز داخلی، تست تأخیر همهٔ پروفایل‌ها، عیب‌یابی سایت‌های پرکاربرد
@@ -42,11 +43,13 @@ Nimbus یک تونل شخصی است. یک Worker کوچک روی حساب Cloud
 
 | سیستم | فایل |
 |---|---|
-| اندروید (همهٔ پردازنده‌ها) | [Nimbus-1.0.0-android-universal.apk](https://dev.staffwind.ir/nimbus/download/Nimbus-1.0.0-android-universal.apk) |
-| ویندوز x64 | [Nimbus-1.0.0-windows-x64.exe](https://dev.staffwind.ir/nimbus/download/Nimbus-1.0.0-windows-x64.exe) |
-| ویندوز ARM64 | [Nimbus-1.0.0-windows-arm64.exe](https://dev.staffwind.ir/nimbus/download/Nimbus-1.0.0-windows-arm64.exe) |
-| لینوکس دسکتاپ | [x64](https://dev.staffwind.ir/nimbus/download/Nimbus-1.0.0-linux-x64.tar.gz) · [ARM64](https://dev.staffwind.ir/nimbus/download/Nimbus-1.0.0-linux-arm64.tar.gz) |
-| لینوکس خط فرمان | [x64](https://dev.staffwind.ir/nimbus/download/nimbus-cli-1.0.0-linux-x64) · [ARM64](https://dev.staffwind.ir/nimbus/download/nimbus-cli-1.0.0-linux-arm64) |
+| اندروید (همهٔ پردازنده‌ها) | [Nimbus-1.1.0-android-universal.apk](https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-android-universal.apk) |
+| نصب‌کنندهٔ ویندوز | [x64](https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-windows-x64-setup.exe) · [ARM64](https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-windows-arm64-setup.exe) |
+| ویندوز پرتابل x64 | [Nimbus-1.1.0-windows-x64.exe](https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-windows-x64.exe) |
+| ویندوز ARM64 | [Nimbus-1.1.0-windows-arm64.exe](https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-windows-arm64.exe) |
+| لینوکس deb | [x64](https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-linux-x64.deb) · [ARM64](https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-linux-arm64.deb) |
+| لینوکس tar.gz | [x64](https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-linux-x64.tar.gz) · [ARM64](https://dev.staffwind.ir/nimbus/download/Nimbus-1.1.0-linux-arm64.tar.gz) |
+| لینوکس خط فرمان | [x64](https://dev.staffwind.ir/nimbus/download/nimbus-cli-1.1.0-linux-x64) · [ARM64](https://dev.staffwind.ir/nimbus/download/nimbus-cli-1.1.0-linux-arm64) |
 
 هش فایل‌ها: [SHA256SUMS.txt](dist/SHA256SUMS.txt). ویندوز به WebView2 مایکروسافت نیاز دارد که روی ویندوز ۱۱ و ویندوز ۱۰ به‌روز از قبل نصب است.
 
@@ -159,18 +162,20 @@ npx supabase functions deploy tcp-relay --no-verify-jwt
 
 **اندروید:** APK را نصب کن، پروفایل اضافه کن، اتصال را بزن و اجازهٔ VPN بده. برای کیل‌سوییچ به **تنظیمات ← کیل‌سوییچ** برو و *Always-on VPN* و *Block connections without VPN* را روشن کن. اگر روی شبکه‌ات اتصال کند است یا وصل نمی‌شود، **ابزارها ← اسکنر IP تمیز** و **تنظیمات ← تکه‌تکه کردن TLS** را امتحان کن.
 
-**ویندوز:** فایل `Nimbus-…-windows-x64.exe` را اجرا کن. حالت *پروکسی سیستم* ادمین نمی‌خواهد و مرورگرها و بیشتر برنامه‌ها را پوشش می‌دهد. حالت *VPN کامل (TUN)* همهٔ ترافیک را می‌گیرد و موقع اتصال دسترسی ادمین می‌خواهد. پروکسی محلی (SOCKS5 و HTTP) روی `127.0.0.1:10808` است.
+**ویندوز:** `Nimbus-…-windows-x64-setup.exe` را اجرا کن (نصب برای همین کاربر، بدون ادمین، با میان‌بر منوی استارت و دسکتاپ). حالت *پروکسی سیستم* ادمین نمی‌خواهد و مرورگرها و بیشتر برنامه‌ها را پوشش می‌دهد. حالت *VPN کامل (TUN)* همهٔ ترافیک را می‌گیرد و موقع اتصال دسترسی ادمین می‌خواهد. پروکسی محلی (SOCKS5 و HTTP) روی `127.0.0.1:10808` است.
 
-**لینوکس دسکتاپ:** فایل tar.gz را باز کن و `./install.sh` را اجرا کن؛ Nimbus به منوی برنامه‌ها اضافه می‌شود و برای حالت TUN یک‌بار sudo می‌پرسد.
+**لینوکس دسکتاپ:** `sudo apt install ./Nimbus-1.1.0-linux-x64.deb` (در /opt/nimbus نصب می‌شود و حالت TUN را فعال می‌کند). یا tar.gz را باز کن و `./install.sh` را بزن.
+
+برنامه‌ها خودشان نسخهٔ جدید را پیدا و درجا نصب می‌کنند؛ پروفایل‌ها و تنظیمات می‌مانند.
 
 **لینوکس خط فرمان (سرور):**
 
 </div>
 
 ```bash
-chmod +x nimbus-cli-1.0.0-linux-x64
-./nimbus-cli-1.0.0-linux-x64 proxy profile.json 127.0.0.1:10808
-./nimbus-cli-1.0.0-linux-x64 selftest profile.json
+chmod +x nimbus-cli-1.1.0-linux-x64
+./nimbus-cli-1.1.0-linux-x64 proxy profile.json 127.0.0.1:10808
+./nimbus-cli-1.1.0-linux-x64 selftest profile.json
 ```
 
 <div dir="rtl">

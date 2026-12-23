@@ -16,7 +16,7 @@
   }
   var N = {};
   ["platform", "version", "state", "connect", "disconnect", "profiles", "selected", "select", "saveProfiles", "settings", "saveSettings",
-   "splitApps", "saveSplitApps", "totals", "resetTotals", "clipboard", "openUrl", "haptic", "openVpnSettings"].forEach(function (n) {
+   "splitApps", "saveSplitApps", "totals", "resetTotals", "clipboard", "openUrl", "haptic", "openVpnSettings", "update", "installKind"].forEach(function (n) {
     N[n] = function () { var v = sync(n, Array.prototype.slice.call(arguments)); return v == null ? "" : v; };
   });
   ["importProfile", "probe", "selftest", "scan", "apps", "appIcon"].forEach(function (n) {
